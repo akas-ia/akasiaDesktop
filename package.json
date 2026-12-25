@@ -1,0 +1,16 @@
+{
+  "name": "nova-desktop",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Open-source cross-platform AI desktop companion",
+  "workspaces": ["apps/desktop"],
+  "scripts": {
+    "dev": "npm --workspace @nova/desktop run tauri:dev",
+    "build": "npm --workspace @nova/desktop run tauri:build",
+    "ui:dev": "npm --workspace @nova/desktop run dev",
+    "ui:build": "npm --workspace @nova/desktop run build"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
