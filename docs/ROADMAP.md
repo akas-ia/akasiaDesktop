@@ -1,6 +1,6 @@
 # Roadmap
 
-## 0.1 — Desktop shell (current)
+## 0.1 — Desktop shell
 - [x] Repository structure and Tauri shell
 - [x] Launcher and local chat demo
 - [x] Provider contract draft
@@ -8,15 +8,16 @@
 - [x] Floating window, panel, drag gesture and context menu
 - [x] Procedural Three.js character, gaze, blink and wave
 - [x] External terminal, OpenCode and VS Code launchers
-- [ ] Optional GLB skins and autostart
+- [ ] Optional GLB skins
 
-## 0.2 — AI gateway
-- [ ] Rust-side provider registry
+## 0.2 — AI gateway (alpha)
+- [x] Optional autostart
+- [x] Rust-side provider registry
 - [ ] Secure credential storage
-- [ ] Cloud provider adapter
-- [ ] Ollama adapter
-- [ ] Streaming responses
-- [ ] SQLite conversation history
+- [x] Cloud provider adapter
+- [x] Ollama adapter
+- [x] Streaming responses
+- [x] SQLite conversation history
 
 ## 0.3 — Developer workspace
 - [ ] PTY-backed terminal sessions

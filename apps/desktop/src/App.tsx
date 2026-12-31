@@ -111,7 +111,7 @@ export default function App() {
           Outils
         </button>
         <button aria-pressed={chat} onClick={() => setChat(true)}>
-          Chat · démo
+          Chat IA
         </button>
         <button onClick={() => action("quit")}>
           {native ? "Quitter" : "Voir le robot"}

@@ -1,0 +1,84 @@
+use crate::gateway::*;
+use rusqlite::Connection;
+use serde_json::{json, Value};
+use std::sync::Mutex;
+use tauri::{ipc::Channel, AppHandle, Manager};
+use tauri_plugin_autostart::ManagerExt;
+use tokio::sync::oneshot;
+
+#[derive(Default)]
+pub struct Pending(Mutex<Option<oneshot::Sender<()>>>);
+const DB_ERROR: &str = "Historique local inaccessible";
+fn open(app: &AppHandle) -> Result<Connection, String> {
+    let dir = app.path().app_data_dir().map_err(|_| DB_ERROR)?;
+    std::fs::create_dir_all(&dir).map_err(|_| DB_ERROR)?;
+    let db = Connection::open(dir.join("akasia.sqlite3")).map_err(|_| DB_ERROR)?;
+    init(&db).map_err(|_| DB_ERROR)?;
+    Ok(db)
+}
+
+#[tauri::command]
+pub fn settings(app: AppHandle, auto: Option<bool>) -> Result<Value, String> {
+    let startup = app.autolaunch();
+    if let Some(on) = auto {
+        (if on {
+            startup.enable()
+        } else {
+            startup.disable()
+        })
+        .map_err(|_| "Impossible de modifier le démarrage.")?;
+    }
+    Ok(json!({"auto":startup.is_enabled().ok(),"keys":KEYS.map(|name|key(name).is_some())}))
+}
+#[tauri::command]
+pub fn messages(
+    app: AppHandle,
+    provider: String,
+    model: String,
+    erase: bool,
+) -> Result<Vec<Value>, String> {
+    let db = open(&app)?;
+    if erase {
+        clear(&db, &provider, &model).map_err(|_| DB_ERROR)?;
+    }
+    history(&db, &provider, &model, 100).map_err(|_| DB_ERROR.into())
+}
+#[tauri::command]
+pub fn stop(pending: tauri::State<Pending>) {
+    if let Some(tx) = pending.0.lock().unwrap().take() {
+        let _ = tx.send(());
+    }
+}
+#[tauri::command]
+pub async fn ask(
+    app: AppHandle,
+    pending: tauri::State<'_, Pending>,
+    provider: String,
+    model: String,
+    question: String,
+    delta: Channel<String>,
+) -> Result<String, String> {
+    if question.trim().is_empty() || question.chars().count() > 16000 {
+        return Err("Question vide ou trop longue.".into());
+    }
+    let mut context = history(&open(&app)?, &provider, &model, 8).map_err(|_| DB_ERROR)?;
+    context.push(json!({"role":"user","content":question}));
+    let req = request(&provider, &model, context)?;
+    let (tx, rx) = oneshot::channel();
+    {
+        let mut current = pending.0.lock().unwrap();
+        if current.is_some() {
+            return Err("Une réponse est déjà en cours.".into());
+        }
+        *current = Some(tx);
+    }
+    let result = tokio::select! {
+        biased;
+        _=rx=>return Err("Envoi interrompu.".into()),
+        answer=stream(req,|part|delta.send(part.into()).map_err(|_|"Panneau fermé.".into()))=>answer,
+    };
+    pending.0.lock().unwrap().take();
+    let answer = result?;
+    save(&open(&app)?, &provider, &model, &question, &answer).map_err(|_| DB_ERROR)?;
+    Ok(answer)
+}

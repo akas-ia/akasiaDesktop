@@ -1,0 +1,213 @@
+use reqwest::{Client, RequestBuilder};
+use rusqlite::{params, Connection};
+use serde_json::{json, Value};
+use std::time::Duration;
+
+pub const KEYS: [&str; 3] = [
+    "AKASIA_OPENAI_KEY",
+    "AKASIA_ANTHROPIC_KEY",
+    "AKASIA_GEMINI_KEY",
+];
+pub fn key(name: &str) -> Option<String> {
+    std::env::var(name).ok().filter(|v| !v.trim().is_empty())
+}
+
+pub fn init(db: &Connection) -> rusqlite::Result<()> {
+    db.execute_batch("CREATE TABLE IF NOT EXISTS turns (id INTEGER PRIMARY KEY,provider TEXT NOT NULL, model TEXT NOT NULL, question TEXT NOT NULL, answer TEXT NOT NULL)")
+}
+
+pub fn history(db: &Connection, p: &str, m: &str, limit: i32) -> rusqlite::Result<Vec<Value>> {
+    let mut stmt=db.prepare("SELECT question,answer FROM (SELECT * FROM turns WHERE provider=? AND model=? ORDER BY id DESC LIMIT ?) ORDER BY id")?;
+    let mut messages = vec![];
+    let mut rows = stmt.query(params![p, m, limit])?;
+    while let Some(row) = rows.next()? {
+        messages.push(json!({"role":"user","content":row.get::<_,String>(0)?}));
+        messages.push(json!({"role":"assistant","content":row.get::<_,String>(1)?}));
+    }
+    Ok(messages)
+}
+pub fn clear(db: &Connection, p: &str, m: &str) -> rusqlite::Result<usize> {
+    db.execute(
+        "DELETE FROM turns WHERE provider=? AND model=?",
+        params![p, m],
+    )
+}
+pub fn save(db: &Connection, p: &str, m: &str, q: &str, a: &str) -> rusqlite::Result<usize> {
+    db.execute(
+        "INSERT INTO turns(provider,model,question,answer) VALUES(?,?,?,?)",
+        params![p, m, q, a],
+    )
+}
+
+pub fn request(p: &str, m: &str, messages: Vec<Value>) -> Result<RequestBuilder, String> {
+    let (url, secret) = match p {
+        "openai" => ("https://api.openai.com/v1/chat/completions", Some(KEYS[0])),
+        "anthropic" => ("https://api.anthropic.com/v1/messages", Some(KEYS[1])),
+        "gemini" => (
+            "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions",
+            Some(KEYS[2]),
+        ),
+        "ollama" => ("http://127.0.0.1:11434/v1/chat/completions", None),
+        _ => return Err("Fournisseur inconnu".into()),
+    };
+    if m.trim().is_empty()
+        || m.len() > 160
+        || (p == "ollama" && (m.contains(":cloud") || m.ends_with("-cloud")))
+    {
+        return Err(
+            "Indique un modèle valide. Pour Ollama, choisis un modèle installé localement.".into(),
+        );
+    }
+    let mut client = Client::builder()
+        .connect_timeout(Duration::from_secs(12))
+        .timeout(Duration::from_secs(240))
+        .redirect(reqwest::redirect::Policy::none());
+    if secret.is_none() {
+        client = client.no_proxy();
+    }
+    let mut req = client
+        .build()
+        .map_err(|_| "Client HTTP indisponible")?
+        .post(url);
+    let mut payload = json!({"model":m,"messages":messages,"stream":true});
+    if let Some(name) = secret {
+        let token = key(name).ok_or_else(|| format!("Définis {name} puis relance Akasia."))?;
+        if p == "anthropic" {
+            req = req
+                .header("x-api-key", token)
+                .header("anthropic-version", "2023-06-01");
+            payload["max_tokens"] = json!(4096);
+        } else {
+            req = req.bearer_auth(token);
+        }
+    }
+    Ok(req.json(&payload))
+}
+
+fn decode(line: &[u8]) -> Result<Option<String>, String> {
+    let Some(data) = line.strip_prefix(b"data:") else {
+        return Ok(Some(String::new()));
+    };
+    let text = std::str::from_utf8(data)
+        .map_err(|_| "Encodage incorrect")?
+        .trim();
+    if text == "[DONE]" {
+        return Ok(None);
+    }
+    let event: Value = serde_json::from_str(text).map_err(|_| "Flux IA invalide")?;
+    if event.get("error").is_some() {
+        return Err("Le fournisseur a interrompu la réponse.".into());
+    }
+    if event["type"] == "message_stop" {
+        return Ok(None);
+    }
+    Ok(Some(
+        event
+            .pointer("/choices/0/delta/content")
+            .or_else(|| event.pointer("/delta/text"))
+            .and_then(Value::as_str)
+            .unwrap_or_default()
+            .into(),
+    ))
+}
+
+pub async fn stream(
+    req: RequestBuilder,
+    emit: impl Fn(&str) -> Result<(), String>,
+) -> Result<String, String> {
+    let mut res = req
+        .send()
+        .await
+        .map_err(|_| "Connexion impossible. Vérifie le réseau ou le service Ollama.")?;
+    if !res.status().is_success() {
+        let code = res.status().as_u16();
+        let hint = match code {
+            401 | 403 => "Vérifie la clé et les droits du compte.",
+            400 | 404 => "Vérifie le nom du modèle et sa disponibilité.",
+            429 => "Quota ou limite de débit atteint.",
+            _ => "Service indisponible.",
+        };
+        return Err(format!("HTTP {code} · {hint}"));
+    }
+    let mut answer = String::new();
+    let mut line = Vec::new();
+    while let Some(chunk) = res.chunk().await.map_err(|_| "Connexion interrompue")? {
+        for byte in chunk {
+            if byte != b'\n' {
+                if line.len() > 1_000_000 {
+                    return Err("Événement trop volumineux".into());
+                }
+                line.push(byte);
+                continue;
+            }
+            let delta = decode(&line)?;
+            line.clear();
+            let Some(piece) = delta else {
+                return if answer.trim().is_empty() {
+                    Err("Aucun texte reçu.".into())
+                } else {
+                    Ok(answer)
+                };
+            };
+            if !piece.is_empty() {
+                if answer.len() + piece.len() > 1_000_000 {
+                    return Err("Réponse trop longue".into());
+                }
+                emit(&piece)?;
+                answer.push_str(&piece);
+            }
+        }
+    }
+    Err("Réponse incomplète. Aucun enregistrement.".into())
+}
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn isolation() {
+        let db = Connection::open_in_memory().unwrap();
+        init(&db).unwrap();
+        for (p, m) in [("a", "1"), ("a", "2"), ("b", "1")] {
+            save(&db, p, m, "question", "oui").unwrap();
+        }
+        assert_eq!(clear(&db, "a", "1").unwrap(), 1);
+        assert!(history(&db, "a", "1", 8).unwrap().is_empty());
+        assert_eq!(history(&db, "b", "1", 8).unwrap()[1]["content"], "oui");
+        assert_eq!(history(&db, "a", "2", 8).unwrap().len(), 2);
+    }
+    #[test]
+    fn events() {
+        assert_eq!(
+            decode(br#"data: {"delta":{"text":"ok"}}"#)
+                .unwrap()
+                .unwrap(),
+            "ok"
+        );
+        assert!(decode(br#"data: {"type":"message_stop"}"#)
+            .unwrap()
+            .is_none());
+        assert!(decode(b"data: [DONE]").unwrap().is_none());
+        assert!(decode(br#"data: {"error":{}}"#).is_err());
+        assert!(request("arbitrary", "model", vec![]).is_err());
+    }
+    #[tokio::test(flavor = "current_thread")]
+    async fn split_sse() {
+        use std::{
+            io::{Read, Write},
+            net::TcpListener,
+        };
+        let socket = TcpListener::bind("127.0.0.1:0").unwrap();
+        let url = format!("http://{}", socket.local_addr().unwrap());
+        std::thread::spawn(move || {
+            let (mut conn, _) = socket.accept().unwrap();
+            let mut buf = [0; 1024];
+            conn.read(&mut buf).unwrap();
+            let data="HTTP/1.1 200 OK\r\nConnection: close\r\n\r\ndata: {\"choices\":[{\"delta\":{\"content\":\"été\"}}]}\r\n\r\ndata: [DONE]\n\n";
+            for byte in data.as_bytes() {
+                conn.write_all(&[*byte]).unwrap();
+            }
+        });
+        let req = Client::builder().no_proxy().build().unwrap().get(url);
+        assert_eq!(stream(req, |_| Ok(())).await.unwrap(), "été");
+    }
+}

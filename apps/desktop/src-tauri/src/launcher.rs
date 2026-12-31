@@ -42,6 +42,9 @@ fn options(os: &str, tool: &str) -> Vec<Choice> {
 pub fn launch(tool: String) -> Result<(), String> {
     for (binary, args) in options(std::env::consts::OS, &tool) {
         let mut cmd = Command::new(binary);
+        for name in crate::gateway::KEYS {
+            cmd.env_remove(name);
+        }
         cmd.args(args);
         #[cfg(windows)]
         {

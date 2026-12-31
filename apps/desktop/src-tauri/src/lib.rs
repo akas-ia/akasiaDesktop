@@ -1,4 +1,6 @@
+mod chat;
 mod commands;
+mod gateway;
 mod launcher;
 use tauri::{Manager, WindowEvent};
 
@@ -19,6 +21,8 @@ fn quit(app: tauri::AppHandle) {
 
 pub fn run() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_autostart::Builder::new().build())
+        .manage(chat::Pending::default())
         .setup(|app| {
             let robot = app.get_webview_window("robot").unwrap();
             if let Ok(Some(screen)) = robot.primary_monitor() {
@@ -43,6 +47,10 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
+            chat::ask,
+            chat::stop,
+            chat::settings,
+            chat::messages,
             show_panel,
             quit,
             launcher::launch
