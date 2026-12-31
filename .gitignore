@@ -9,3 +9,4 @@ target/
 .vscode/
 .idea/
 src-tauri/gen/
+*.tsbuildinfo

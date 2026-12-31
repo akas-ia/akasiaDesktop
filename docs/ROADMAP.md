@@ -2,11 +2,13 @@
 
 ## 0.1 — Desktop shell (current)
 - [x] Repository structure and Tauri shell
-- [x] React UI placeholder
+- [x] Launcher and local chat demo
 - [x] Provider contract draft
 - [ ] Native build verified on Windows, Linux, macOS
-- [ ] Floating transparent robot window
-- [ ] Real 3D GLB character and animation states
+- [x] Floating window, panel, drag gesture and context menu
+- [x] Procedural Three.js character, gaze, blink and wave
+- [x] External terminal, OpenCode and VS Code launchers
+- [ ] Optional GLB skins and autostart
 
 ## 0.2 — AI gateway
 - [ ] Rust-side provider registry
@@ -34,6 +36,6 @@
 - [ ] Accessibility and localization
 - [ ] Update mechanism
 - [ ] Signed release artifacts where applicable
-- [ ] CI matrix for Windows, Linux, macOS
+- [x] CI matrix for Windows, Linux, macOS
 - [ ] Security review and threat model
 - [ ] Contributor guide and release process

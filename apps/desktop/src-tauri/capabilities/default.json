@@ -1,7 +1,6 @@
 {
-  "$schema": "../gen/schemas/desktop-schema.json",
-  "identifier": "default",
-  "description": "Minimal permissions for the NOVA Desktop scaffold",
-  "windows": ["main"],
-  "permissions": ["core:default"]
+  "identifier": "desktop",
+  "description": "Local windows only",
+  "windows": ["main", "robot"],
+  "permissions": ["core:window:allow-start-dragging"]
 }

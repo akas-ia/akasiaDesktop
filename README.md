@@ -1,67 +1,33 @@
-# NOVA Desktop
+# Akasia Desktop
 
-An open-source, cross-platform AI desktop companion.
+Compagnon de bureau open source sous licence Apache-2.0. Version 0.1 alpha.
 
-**Status:** early scaffold / pre-alpha  
-**License:** Apache-2.0
+![Aperçu web du panneau Akasia](docs/preview.png)
 
-NOVA is designed as a cloud-first desktop assistant with optional local model providers. It targets Windows, Linux, and macOS from one codebase.
+## Premiers pas
 
-## Architecture
+La version bureau ouvre un petit robot près du coin inférieur droit. Clique pour ouvrir le panneau. Maintiens le bouton gauche et déplace la souris pour changer sa position. Un clic droit donne accès aux raccourcis et à Quitter. Fermer le panneau garde le robot actif.
 
-- Desktop shell: Tauri 2 (Rust)
-- UI: React + TypeScript + Vite
-- 3D character: Three.js + React Three Fiber
-- Persistence: SQLite (planned; not wired in this scaffold)
-- AI: provider abstraction for cloud and local inference
-- Automation: permissioned tools and MCP integration (planned)
-- Terminal: platform adapter with explicit user approval (planned)
+Les raccourcis ouvrent des applications externes. Installe OpenCode et VS Code séparément et vérifie leur présence dans le PATH du processus graphique. Le message de lancement confirme la création du processus initial, sans garantir que la commande interne a abouti. Le chat est une démonstration locale en mémoire. Aucun modèle IA n'est connecté.
 
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/ROADMAP.md](docs/ROADMAP.md).
+## Développement sans Docker
 
-## Requirements
+Installer Node.js 22, Rust stable et les [prérequis Tauri de la plateforme](https://v2.tauri.app/start/prerequisites/). Depuis la racine du dépôt, exécuter les commandes suivantes.
 
-Install the prerequisites for Tauri 2 on your operating system:
-https://v2.tauri.app/start/prerequisites/
-
-You need a supported Node.js LTS release, Rust stable, and the platform's native build dependencies.
-Windows builds require the Microsoft C++ Build Tools and WebView2. Linux requires the WebKitGTK and other distribution-specific development packages. macOS builds require Xcode Command Line Tools.
-
-## Development
-
-From this repository root:
-
-```bash
-npm install
+```sh
+npm ci
 npm run dev
 ```
 
-To build a desktop bundle:
+- `npm run ui:dev` ouvre un serveur web sur http://127.0.0.1:1420. Le bouton Voir le robot donne accès à la mascotte. Les fonctions natives sont désactivées.
+- `npm run ui:build` vérifie TypeScript et compile l'interface.
+- `cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --lib` vérifie la sélection des outils.
+- `npm run build` produit les paquets natifs dans le dossier target/release/bundle du projet Rust.
 
-```bash
-npm run build
-```
+## Validation manuelle
 
-The Tauri CLI is invoked through the desktop workspace scripts. If your package manager does not resolve workspace scripts as expected, run:
+Sur chaque OS, vérifier l'apparition, le clic, le déplacement sans ouverture, le menu, les trois raccourcis, la réouverture après fermeture du panneau et la sortie complète. Tester aussi sans OpenCode installé et avec plusieurs écrans.
 
-```bash
-npm --workspace @nova/desktop run tauri:dev
-npm --workspace @nova/desktop run tauri:build
-```
+Windows utilise Windows Terminal ou PowerShell. Linux essaie x-terminal-emulator, GNOME Terminal, Konsole puis xterm. macOS utilise Terminal et peut demander une autorisation pour AppleScript. Le positionnement et le maintien au premier plan dépendent du gestionnaire de fenêtres, notamment sous Wayland. La transparence sur macOS utilise les API privées de Tauri. Les paquets de test sont non signés. En l'absence de WebGL 2, une icône remplace la scène.
 
-## Cross-platform builds
-
-The source is shared, but native installers should be built and tested on their respective target operating systems. Use GitHub Actions runners for Windows, Linux, and macOS release artifacts. Linux package formats and dependencies vary by distribution.
-
-## Security principles
-
-- Never expose provider API keys to the browser frontend.
-- Keep provider credentials in the operating-system credential store (implementation planned).
-- Do not provide unrestricted shell execution to the AI model.
-- Require explicit approval for commands and automation actions.
-- Scope file access and tool permissions.
-- Log tool execution in a user-visible activity history.
-
-## Current scaffold limitations
-
-This is a starting point, not a finished assistant. The current chat is a UI placeholder; no provider credentials are collected and no shell commands are executed. Robot 3D assets, streaming providers, SQLite persistence, MCP, and terminal sessions are future milestones.
+[Architecture](docs/ARCHITECTURE.md) · [Feuille de route](docs/ROADMAP.md)

@@ -1,10 +1,10 @@
-# NOVA architecture
+# AKASIA architecture
 
 ## Product principles
 
 1. Cross-platform first: Windows, Linux, macOS.
 2. Cloud-first, local-capable: cloud providers are first-class; local inference is an optional provider.
-3. Provider-neutral: the UI depends on NOVA contracts, not vendor SDKs.
+3. Provider-neutral: the UI depends on AKASIA contracts, not vendor SDKs.
 4. Secure by default: secrets and privileged operations stay in the Rust backend.
 5. Modular: chat, terminal, automation, storage, and desktop integration are separate capabilities.
 

@@ -1,87 +1,156 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { invoke, isTauri } from "@tauri-apps/api/core";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { RobotAvatar } from "./components/RobotAvatar";
-import { ChatMessage } from "./features/chat/types";
+import Chat from "./Chat";
 
+const native = isTauri();
+const tools = [
+  ["terminal", "Terminal", ">_", "Shell du système"],
+  ["opencode", "OpenCode", "◇", "Agent en ligne de commande"],
+  ["editor", "VS Code", "</>", "Éditeur de code"],
+];
 export default function App() {
-  const [draft, setDraft] = useState("");
-  const [messages, setMessages] = useState<ChatMessage[]>([
-    {
-      id: "welcome",
-      role: "assistant",
-      content:
-        "Bonjour ! Je suis NOVA. Mon interface est prête ; connectons ensuite ton premier fournisseur IA.",
-    },
-  ]);
+  const [floating, setFloating] = useState(
+    native ? getCurrentWindow().label === "robot" : location.hash === "#robot",
+  );
+  const [menu, setMenu] = useState(false);
+  const [active, setActive] = useState(false);
+  const [chat, setChat] = useState(false);
+  const [status, setStatus] = useState("");
+  const origin = useRef<number[] | null>(null);
+  const dragged = useRef(false);
 
-  function sendMessage() {
-    const content = draft.trim();
-    if (!content) return;
-    setMessages((current) => [
-      ...current,
-      { id: crypto.randomUUID(), role: "user", content },
-      {
-        id: crypto.randomUUID(),
-        role: "assistant",
-        content:
-          "Ceci est encore le prototype de l'interface. Aucun message n'est envoyé à un service externe pour le moment.",
-      },
-    ]);
-    setDraft("");
+  async function action(tool: string) {
+    setMenu(false);
+    setStatus("");
+    if (!native) {
+      if (tool === "show_panel" || tool === "quit")
+        setFloating(tool === "quit");
+      else setStatus("Ce raccourci nécessite la version bureau.");
+      return;
+    }
+    try {
+      if (tool === "quit" || tool === "show_panel") await invoke(tool);
+      else {
+        await invoke("launch", { tool });
+        setStatus("Demande de lancement envoyée.");
+      }
+    } catch (e) {
+      setStatus(String(e));
+    }
   }
-
-  return (
-    <main className="shell">
-      <aside className="sidebar">
-        <div className="brand"><span className="brand-mark">N</span><span>NOVA</span></div>
-        <button className="nav-item active">◉ <span>Assistant</span></button>
-        <button className="nav-item" disabled>⌘ <span>Terminal · bientôt</span></button>
-        <button className="nav-item" disabled>↗ <span>Automatisations · bientôt</span></button>
-        <div className="sidebar-bottom">
-          <span className="status-dot" /> Prototype local
-        </div>
-      </aside>
-
-      <section className="workspace">
-        <header className="topbar">
-          <div><span className="eyebrow">PERSONAL AI COMPANION</span><h1>Assistant</h1></div>
-          <div className="provider-pill"><span className="status-dot muted" /> Aucun fournisseur connecté</div>
-        </header>
-
-        <div className="conversation">
-          <div className="hero">
-            <RobotAvatar />
-            <div>
-              <h2>Bonjour, je suis NOVA.</h2>
-              <p>Ton espace de travail IA, ouvert et multiplateforme.</p>
-            </div>
-          </div>
-          <div className="messages" aria-live="polite">
-            {messages.map((message) => (
-              <article className={`message ${message.role}`} key={message.id}>
-                <span className="message-role">{message.role === "assistant" ? "NOVA" : "VOUS"}</span>
-                <p>{message.content}</p>
-              </article>
+  if (floating)
+    return (
+      <div
+        className="pet"
+        onContextMenu={(e) => {
+          e.preventDefault();
+          setMenu(!menu);
+          setStatus("");
+        }}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") setMenu(false);
+        }}
+      >
+        <button
+          className="robot"
+          aria-label="Ouvrir Akasia"
+          title="Clic pour ouvrir · Glisser pour déplacer · Clic droit pour les outils"
+          onPointerEnter={() => setActive(true)}
+          onPointerLeave={() => setActive(false)}
+          onPointerDown={(e) => {
+            dragged.current = false;
+            if (e.button === 0) origin.current = [e.screenX, e.screenY];
+          }}
+          onPointerMove={(e) => {
+            if (!origin.current || !(e.buttons & 1)) return;
+            const [x, y] = origin.current;
+            if (Math.hypot(x - e.screenX, y - e.screenY) < 5) return;
+            origin.current = null;
+            dragged.current = true;
+            if (native)
+              void getCurrentWindow()
+                .startDragging()
+                .catch(() => setStatus("Déplacement indisponible"));
+          }}
+          onPointerUp={() => (origin.current = null)}
+          onPointerCancel={() => (origin.current = null)}
+          onClick={(e) => {
+            if (!dragged.current || !e.detail) void action("show_panel");
+          }}
+        >
+          <RobotAvatar active={active} />
+        </button>
+        {menu && (
+          <nav>
+            <button onClick={() => action("show_panel")}>Ouvrir Akasia</button>
+            {tools.map(([id, label]) => (
+              <button key={id} onClick={() => action(id)}>
+                {label}
+              </button>
             ))}
+            <button onClick={() => action("quit")}>Quitter</button>
+            <button aria-label="Fermer" onClick={() => setMenu(false)}>
+              ×
+            </button>
+          </nav>
+        )}
+        {status && (
+          <button className="toast" onClick={() => setStatus("")}>
+            {status}
+          </button>
+        )}
+      </div>
+    );
+  return (
+    <main>
+      <header>
+        <strong>AKASIA</strong>
+        <button aria-pressed={!chat} onClick={() => setChat(false)}>
+          Outils
+        </button>
+        <button aria-pressed={chat} onClick={() => setChat(true)}>
+          Chat · démo
+        </button>
+        <button onClick={() => action("quit")}>
+          {native ? "Quitter" : "Voir le robot"}
+        </button>
+      </header>
+      <section hidden={chat}>
+        <div className="hero">
+          <div>
+            <small>COMPAGNON DE BUREAU</small>
+            <h1>Bonjour, je suis Akasia.</h1>
+            <p>Quel outil veux-tu ouvrir ?</p>
+          </div>
+          <div
+            className="portrait"
+            onMouseEnter={() => setActive(true)}
+            onMouseLeave={() => setActive(false)}
+          >
+            <RobotAvatar active={active} />
           </div>
         </div>
-
-        <form className="composer" onSubmit={(event) => { event.preventDefault(); sendMessage(); }}>
-          <textarea
-            value={draft}
-            onChange={(event) => setDraft(event.target.value)}
-            onKeyDown={(event) => {
-              if (event.key === "Enter" && !event.shiftKey) {
-                event.preventDefault();
-                sendMessage();
-              }
-            }}
-            placeholder="Écris à NOVA… (prototype, sans connexion IA)"
-            rows={2}
-          />
-          <button className="send-button" type="submit" disabled={!draft.trim()}>Envoyer ↗</button>
-        </form>
-        <footer className="disclaimer">Prototype d'interface · Aucun contenu n'est transmis à un fournisseur IA.</footer>
+        <div className="tools">
+          {tools.map(([id, label, icon, note]) => (
+            <button key={id} onClick={() => action(id)}>
+              <b>{icon}</b>
+              <span>{label}</span>
+              <small>{note}</small>
+            </button>
+          ))}
+        </div>
+        <footer role="status">
+          {status ||
+            (native
+              ? "Les outils doivent être installés sur ton ordinateur."
+              : "Aperçu web · Les raccourcis sont disponibles dans l’application bureau.")}
+        </footer>
       </section>
+      <div hidden={!chat}>
+        <Chat />
+      </div>
     </main>
   );
 }
