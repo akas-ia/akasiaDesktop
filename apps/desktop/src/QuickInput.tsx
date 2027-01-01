@@ -19,6 +19,7 @@ export default function QuickInput({
   const [text, setText] = useState("");
   const [phase, setPhase] = useState<Phase>("");
   const [error, setError] = useState("");
+  const [saved, markSaved] = useState(false);
   const [busy, setBusy] = useState(false);
   const session = useRef<ReturnType<typeof dictate>>();
   const input = useRef<HTMLTextAreaElement>(null);
@@ -31,6 +32,7 @@ export default function QuickInput({
   }
   function start(voice: boolean) {
     setError("");
+    markSaved(false);
     if (!open) {
       setOpen(true);
       void resize(true).catch(() => setError("Agrandissement impossible."));
@@ -66,6 +68,17 @@ export default function QuickInput({
     } catch {
       setError("Réduction impossible.");
     }
+  }
+  async function remember() {
+    if (!text.trim() || phase || busy) return;
+    setBusy(true);
+    setError("");
+    try {
+      await invoke("quick_note", { text: text.trim() });
+      setText("");
+      markSaved(true);
+    } catch (e) { setError(String(e)); }
+    finally { setBusy(false); }
   }
   async function submit() {
     if (!text.trim() || phase || busy) return;
@@ -114,7 +127,7 @@ export default function QuickInput({
     >
       <div>
         <strong>AKASIA</strong>
-        <span role="status">{error || phase || "Brouillon"}</span>
+        <span role="status">{error || phase || (saved ? "Note enregistrée" : "Brouillon")}</span>
         <button
           aria-label="Réduire"
           title="Réduire et garder le brouillon"
@@ -132,7 +145,7 @@ export default function QuickInput({
         maxLength={4000}
         value={text}
         readOnly={!!phase || busy}
-        onChange={(e) => setText(e.target.value)}
+        onChange={(e) => {markSaved(false); setText(e.target.value);}}
         onKeyDown={(e) => {
           if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
             e.preventDefault();
@@ -159,6 +172,8 @@ export default function QuickInput({
             <Wave />
           </button>
         )}
+        {isTauri() && !phase && <button className="remember" disabled={busy || !text.trim()}
+          title="Enregistrer une note locale" onClick={remember}>Mémoriser</button>}
         <button
           className="continue"
           disabled={busy || !text.trim() || !!phase}

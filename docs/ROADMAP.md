@@ -33,9 +33,12 @@
 - [ ] Native interactive verification of installed agents across all supported platforms
 
 ## 0.4 — Personal memory
-- [ ] User-controlled local knowledge store
-- [ ] Capture notes and manually selected conversation context
-- [ ] Search, inspect, edit and delete remembered information
+- [x] User-controlled local knowledge store
+- [x] Capture notes and manually selected conversation context
+- [x] Search, inspect, edit and delete remembered information
+- [x] Pin, tag and search notes independently of chat history
+- [x] Capture typed or dictated notes from the robot
+- [x] Attach a single reviewed note to an explicit chat request
 
 ## 0.5 — Document retrieval
 - [ ] Import user-selected files and folders

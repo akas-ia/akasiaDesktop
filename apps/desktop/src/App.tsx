@@ -4,6 +4,7 @@ import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { RobotAvatar } from "./components/RobotAvatar";
 import Chat from "./Chat";
+import Memory, { type Note } from "./Memory";
 import Workspace from "./Workspace";
 
 const native = isTauri();
@@ -27,6 +28,12 @@ export default function App() {
   const dragged = useRef(false);
 
   const [draft, setDraft] = useState("");
+  const [version, refreshNotes] = useState(0);
+  const [note, attach] = useState<Note | null>(null);
+  function notesChanged(id = 0) {
+    refreshNotes(v => v + 1);
+    if (id) attach(current => current?.id === id ? null : current);
+  }
   const [arrival, setArrival] = useState(0);
   function receive(text: string) {
     setDraft((old) => [old, text].filter(Boolean).join("\n"));
@@ -36,9 +43,10 @@ export default function App() {
   }
   useEffect(() => {
     if (!native || floating) return;
-    const sink = new Channel<{ kind: "draft"; text: string } | { kind: "agents" }>();
+    const sink = new Channel<{ kind: "draft"; text: string } | { kind: "agents" | "notes_changed" }>();
     sink.onmessage = (action) => {
       if (action.kind === "draft") receive(action.text);
+      else if (action.kind === "notes_changed") notesChanged();
       else { setChatMode("cli"); setPage("chat"); }
     };
     void invoke("connect_chat", { sink }).catch(() =>
@@ -166,6 +174,7 @@ export default function App() {
         >
           Terminal
         </button>
+        <button aria-pressed={page === "memory"} onClick={() => setPage("memory")}>Mémoire</button>
         <button onClick={() => action("quit")}>
           {native ? "Quitter" : "Voir le robot"}
         </button>
@@ -201,12 +210,19 @@ export default function App() {
               : "Aperçu web · Les raccourcis sont disponibles dans l’application bureau.")}
         </footer>
       </section>
+      <div hidden={page !== "memory"}>
+        <Memory visible={page === "memory"} version={version} changed={notesChanged}
+          attach={selected => { attach(selected); receive(""); }} />
+      </div>
       <div className="chatSwitch" hidden={page !== "chat"} role="group" aria-label="Mode de chat">
         <button aria-pressed={chatMode === "api"} onClick={() => setChatMode("api")}>Conversation API</button>
         <button aria-pressed={chatMode === "cli"} onClick={() => setChatMode("cli")}>Agents CLI</button>
       </div>
       <div hidden={page !== "chat" || chatMode !== "api"}>
         <Chat
+          note={note}
+          detach={selected => attach(current => current === selected ? null : current)}
+          captured={() => notesChanged()}
           draft={draft}
           setDraft={setDraft}
           arrival={arrival}

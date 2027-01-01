@@ -3,6 +3,8 @@ mod cli;
 mod commands;
 mod gateway;
 mod launcher;
+mod memory;
+mod notes;
 mod pty;
 mod terminal;
 use std::sync::Mutex;
@@ -19,6 +21,7 @@ struct Companion {
 enum PanelAction {
     Draft { text: String },
     Agents,
+    NotesChanged,
 }
 #[tauri::command]
 fn connect_chat(
@@ -153,6 +156,11 @@ pub fn run() {
             terminal::terminal_write,
             terminal::terminal_resize,
             terminal::project_folder,
+            notes::note_list,
+            notes::note_get,
+            notes::note_save,
+            notes::note_delete,
+            notes::quick_note,
             chat::ask,
             chat::stop,
             chat::settings,

@@ -9,7 +9,7 @@ use tokio::sync::oneshot;
 #[derive(Default)]
 pub struct Pending(Mutex<Option<oneshot::Sender<()>>>);
 const DB_ERROR: &str = "Historique local inaccessible";
-fn open(app: &AppHandle) -> Result<Connection, String> {
+pub(crate) fn open(app: &AppHandle) -> Result<Connection, String> {
     let dir = app.path().app_data_dir().map_err(|_| DB_ERROR)?;
     std::fs::create_dir_all(&dir).map_err(|_| DB_ERROR)?;
     let db = Connection::open(dir.join("akasia.sqlite3")).map_err(|_| DB_ERROR)?;
@@ -51,6 +51,8 @@ pub fn stop(pending: tauri::State<Pending>) {
 }
 #[tauri::command]
 pub async fn ask(
+    window: tauri::WebviewWindow,
+    note: Option<crate::memory::Reference>,
     app: AppHandle,
     pending: tauri::State<'_, Pending>,
     provider: String,
@@ -58,11 +60,19 @@ pub async fn ask(
     question: String,
     delta: Channel<String>,
 ) -> Result<String, String> {
+    if window.label() != "main" {
+        return Err("Panneau requis.".into());
+    }
     if question.trim().is_empty() || question.chars().count() > 16000 {
         return Err("Question vide ou trop longue.".into());
     }
-    let mut context = history(&open(&app)?, &provider, &model, 8).map_err(|_| DB_ERROR)?;
-    context.push(json!({"role":"user","content":question}));
+    let context = {
+        let db = open(&app)?;
+        let mut context = history(&db, &provider, &model, 8).map_err(|_| DB_ERROR)?;
+        let outbound = crate::memory::with_note(&db, &question, note)?;
+        context.push(json!({"role":"user","content":outbound}));
+        context
+    };
     let req = request(&provider, &model, context)?;
     let (tx, rx) = oneshot::channel();
     {

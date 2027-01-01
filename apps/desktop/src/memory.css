@@ -1,0 +1,64 @@
+.memory {
+  display: grid;
+  grid-template-columns: minmax(170px, 33%) minmax(0,1fr);
+  height: calc(100vh - 72px);
+  min-height: 405px;
+  padding: 18px 0;
+  gap: 20px;
+  font-size: 13px;
+}
+.memory aside, .memory .editor, .noteList {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  gap: 11px;
+}
+.memory aside { padding-right: 16px; border-right: 1px solid #ffffff20; min-width: 0; }
+.memory .editor { overflow: auto; padding: 3px; }
+.memory .noteTools, .attachment { display: flex; align-items: center; gap: 6px; justify-content: space-between; }
+.memory .noteTools small, .attachment span { min-width: 0; overflow-wrap: anywhere; }
+.memory .actions, .memory .decision { flex-wrap: wrap; justify-content: flex-start; }
+.memory .actions .danger { margin-left: auto; }
+.memory .danger { color: #ffae99; }
+.memory label { color:#bfcee2; font-size:12px; white-space:nowrap; }
+.memory small { font-size:12px; }
+.memory input[type=checkbox] {accent-color:#83ebd9; margin:0 3px 0 0; vertical-align: middle;}
+.memory input:not([type=checkbox]), .memory textarea {
+  background: #0e192c;
+  border: 1px solid #344961;
+  border-radius: 9px;
+  color: #ecf5ff;
+  font: inherit;
+  padding: 10px 12px;
+  min-width: 0;
+  width: 100%;
+}
+.memory input::placeholder, .memory textarea::placeholder { color:#98acc4; }
+.memory input:focus { outline: 2px solid #83ebd9; }
+.memory input.noteTitle { font-size:18px; font-weight:600; }
+.memory textarea { min-height: 95px; line-height:1.55; font-size:15px; }
+.memory button, .attachment button, .chat .clip { font-size: 13px; padding: 8px 11px; border-radius: 8px; }
+.memory button:disabled { opacity:.46; cursor:default; }
+.memory .primary {background:#83ebd9; color:#0d2430; font-weight:600;}
+.memory .primary:hover:not(:disabled) {background:#a5f8e8;}
+.noteList {overflow:auto; flex:1; gap:4px; padding: 2px;}
+.noteList button {text-align:left; border-left:3px solid transparent; flex-shrink:0;}
+.noteList button[aria-pressed=true] {border-left-color:#83ebd9;}
+.noteList span, .noteList small { display:block; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.noteList span {font-weight:600; font-size:14px;}
+.noteList small {margin-top:5px;}
+.noteList small:last-child {color:#81cbbd;}
+.chat .clip {color:#9eebdd; padding:5px 8px; font-size:12px; margin-left:6px;}
+.attachment {background:#203747; border-radius:10px; padding:5px 10px; font-size:12px; color:#bdf7ed;}
+.attachment span {white-space:nowrap; text-overflow:ellipsis; overflow:hidden;}
+.attachment button {flex-shrink:0;}
+@media (max-width:660px) {
+  main header button {padding:8px 6px; white-space:nowrap;}
+  main header strong {letter-spacing:.1em; font-size:11px;}
+  .memory {gap:9px; padding:10px 0;}
+  .memory aside {padding-right:7px;}
+  .memory button {padding:7px 6px; font-size:12px;}
+  .memory .editor {gap:7px;}
+  .memory .noteTools small {font-size:11px;}
+  .memory .actions .danger {margin-left:0;}
+}

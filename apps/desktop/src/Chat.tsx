@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 
+import { capture, refOf, type Note } from "./Memory";
+
 const native = isTauri();
 const providers = [
   ["openai", "OpenAI", "gpt-4.1-mini", "AKASIA_OPENAI_KEY"],
@@ -15,16 +17,23 @@ function preset(i: number) {
 }
 
 export default function Chat({
+  note, detach, captured,
   prepare,
   draft,
   setDraft,
   arrival,
 }: {
+  note: Note | null;
+  detach: (note: Note) => void;
+  captured: () => void;
   draft: string;
   setDraft: React.Dispatch<React.SetStateAction<string>>;
   arrival: number;
   prepare: (text: string) => void;
 }) {
+  const [selection, setSelection] = useState<{ index: number; text: string } | null>(null);
+  const [saving, setSaving] = useState(false);
+  const [clipStatus, setClipStatus] = useState("");
   const [index, select] = useState(() =>
     Math.max(
       0,
@@ -46,6 +55,42 @@ export default function Chat({
   const ready = native && (!key || settings?.keys[index]);
   const busy = !!pending || loading;
 
+  useEffect(() => {
+    function track() {
+      const current = window.getSelection();
+      if (current?.rangeCount && !current.isCollapsed) {
+        const node = current.getRangeAt(0).commonAncestorContainer;
+        const paragraph = (node instanceof Element ? node : node.parentElement)?.closest<HTMLElement>("p[data-message]");
+        if (paragraph && box.current?.contains(paragraph) && current.toString().trim()) {
+          setSelection({ index: Number(paragraph.dataset.message), text: current.toString().trim() });
+          return;
+        }
+      }
+      setSelection(null);
+    }
+    document.addEventListener("selectionchange", track);
+    return () => document.removeEventListener("selectionchange", track);
+  }, [messages]);
+  async function remember(message: Message, i: number) {
+    if (saving) return;
+    const body = selection?.index === i ? selection.text : message.content;
+    if (body.length > 32000) { setError("Sélectionne un extrait de 32 000 caractères maximum."); return; }
+    setSaving(true);
+    setClipStatus("");
+    try {
+      await capture(body, "Chat · " + (message.role === "user" ? "Toi" : name) + " · " + model);
+      captured();
+      setClipStatus("Note enregistrée dans Mémoire");
+      window.getSelection()?.removeAllRanges();
+      setError("");
+    } catch (e) { setError(String(e)); }
+    finally { setSaving(false); }
+  }
+  useEffect(() => {
+    if (!clipStatus) return;
+    const timer = setTimeout(() => setClipStatus(""), 3200);
+    return () => clearTimeout(timer);
+  }, [clipStatus]);
   function configure(auto: boolean | null) {
     invoke<Settings>("settings", { auto })
       .then(setSettings)
@@ -57,6 +102,7 @@ export default function Chat({
   useEffect(() => {
     let live = true;
     setMessages([]);
+    setSelection(null);
     setError("");
     confirm(false);
     if (native) {
@@ -102,8 +148,10 @@ export default function Chat({
         provider,
         model,
         question,
+        note: note ? refOf(note) : null,
         delta,
       });
+      if (note) detach(note);
       setMessages((rows) => [
         ...rows.slice(-198),
         { role: "user", content: question },
@@ -221,7 +269,11 @@ export default function Chat({
         {messages.map((m, i) => (
           <article key={i} className={"message " + m.role}>
             <small>{m.role === "user" ? "TOI" : name}</small>
-            <p>{m.content}</p>
+            <button className="clip" disabled={saving} onMouseDown={e => e.preventDefault()}
+              onClick={() => remember(m, i)}>
+              {selection?.index === i ? "Mémoriser l’extrait" : "Mémoriser"}
+            </button>
+            <p data-message={i}>{m.content}</p>
             {m.role === "assistant" &&
               Array.from(
                 m.content.matchAll(
@@ -247,6 +299,11 @@ export default function Chat({
           </>
         )}
       </div>
+      {clipStatus && <small role="status">{clipStatus}</small>}
+      {note && <div className="attachment">
+        <span title={note.title}>Note pour le prochain envoi à {name} · {note.title}</span>
+        <button disabled={!!pending} onClick={() => detach(note)}>Retirer</button>
+      </div>}
       {error && (
         <div className="error" role="alert">
           {error}

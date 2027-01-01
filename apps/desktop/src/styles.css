@@ -171,12 +171,14 @@ textarea:focus {
   padding: 9px;
   line-height: 1.4;
 }
+.quick button.remember,
 .quick button.continue,
 .quick button.stop {
   width: auto;
   padding: 0 12px;
   font-weight: 600;
 }
+.quick button.remember { background: #e2f6f3; color:#075e56; padding:0 9px; }
 .quick button.continue {
   background: #102638;
   color: white;

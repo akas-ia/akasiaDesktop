@@ -1,4 +1,4 @@
-# Akasia Desktop 0.3.3 alpha — Windows x64
+# Akasia Desktop 0.4.0 alpha — Windows x64
 
 Extrais tout le ZIP. Quitte les instances existantes par clic droit sur le robot, puis choisis une seule méthode.
 
@@ -17,6 +17,10 @@ Survole le robot pour afficher les raccourcis. La capsule se masque lorsque la s
 - Échap ou la croix coupe le micro et réduit le champ. Un point sur le crayon indique qu’il reste du texte en mémoire. Quitter Akasia supprime les brouillons non envoyés.
 
 Le modèle de reconnaissance vocale est inclus. Akasia ne conserve pas d’enregistrement audio et n’envoie pas la voix à un service distant. La première préparation du modèle peut prendre quelques secondes. Si le micro est indisponible ou refusé, la saisie au clavier reste possible.
+
+## Mémoire personnelle
+
+Depuis le robot ou un message du chat, clique sur **Mémoriser**. Retrouve les notes dans **Mémoire**. **Joindre au chat** prépare une pièce jointe pour la prochaine demande. Vérifie le fournisseur avant de l’envoyer. Le guide Memoire.txt de l’archive détaille la recherche, les modifications et la confidentialité. Les notes sont stockées localement en clair.
 
 ## Premier échange
 
@@ -50,4 +54,4 @@ Sélectionne ensuite le même fournisseur dans Chat IA. Le démarrage automatiqu
 
 Un fil par couple fournisseur et modèle. Les échanges terminés sont stockés en clair dans akasia.sqlite3 dans le répertoire de données de l'application. Les 100 derniers échanges sont affichés, les huit derniers accompagnent la prochaine question. Effacer puis Confirmer supprime tout le fil local sélectionné, y compris les échanges plus anciens. Cette action ne supprime pas les copies éventuelles chez le fournisseur. Ne saisis jamais de clé ni de secret dans un message.
 
-Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.3.3
+Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.4.0

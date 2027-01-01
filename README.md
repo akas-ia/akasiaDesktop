@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source et futur second cerveau personnel, sous licence Apache-2.0. Version 0.3.3 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.4.0 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -13,6 +13,10 @@ Survole le robot pour afficher les deux raccourcis. Ils disparaissent quand la s
 Les raccourcis permettent aussi d’ouvrir le terminal externe, VS Code et le panneau **Agents CLI** intégré. Installe les agents et VS Code séparément. Dans **Chat IA**, choisis une conversation API (OpenAI, Claude, Gemini ou Ollama) ou l’onglet Agents CLI (OpenCode, Codex, Claude Code, Gemini CLI, GitHub Copilot CLI et Aider). Les agents utilisent leurs propres comptes et configurations. Voir le [guide de configuration et de confidentialité](docs/CHAT.md).
 
 Ouvre **Terminal** pour travailler dans plusieurs dossiers et exécuter des commandes après relecture. Le shell sélectionné, CMD par défaut sous Windows, est également utilisé pour lancer un agent CLI. Le choix est mémorisé. Voir le [guide du terminal et des projets](docs/TERMINAL.md).
+
+## Mémoire personnelle
+
+Ouvre **Mémoire** pour créer, épingler, rechercher et corriger des notes. Depuis le robot ou une conversation, **Mémoriser** garde le texte localement. Sélectionne un passage d’un seul message pour enregistrer un extrait. Dans Mémoire, **Joindre au chat** prépare une note pour le prochain envoi. Le stockage SQLite est en clair sur cet appareil. Consulte le [guide de la mémoire](docs/MEMOIRE.md) avant de partager une note.
 
 ## Développement sans Docker
 
@@ -27,10 +31,12 @@ Au premier lancement ou build, `scripts/voice.py` télécharge le [modèle fran�
 
 - `npm run ui:dev` ouvre un serveur web sur http://127.0.0.1:1420. Le bouton Voir le robot donne accès à la mascotte. Les fonctions natives sont désactivées.
 - `npm run ui:build` vérifie TypeScript et compile l'interface.
-- `cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --lib` vérifie la sélection des outils.
+- `cargo test --locked --manifest-path apps/desktop/src-tauri/Cargo.toml --lib` vérifie notamment le stockage des notes, la passerelle IA et le terminal.
 - `npm run build` produit les paquets natifs dans le dossier target/release/bundle du projet Rust.
 
 ## Validation manuelle
+
+Créer une note depuis le robot et une depuis une sélection du chat. Quitter, relancer et rechercher la première sans accents. Épingler une note, la modifier, enregistrer puis joindre au chat. Vérifier la possibilité de retirer la note sans envoi et le détachement après réponse. Vérifier la confirmation de suppression et la conservation des notes après effacement du chat.
 
 Sur chaque OS, vérifier l'apparition, le clic, le déplacement sans ouverture, le menu, les trois raccourcis, la réouverture après fermeture du panneau et la sortie complète. Tester aussi sans OpenCode installé et avec plusieurs écrans. Dans le terminal intégré, tester CMD, Git Bash, PowerShell ou pwsh selon les installations, puis lancer un agent installé avec chacun. Vérifier la détection, le dossier de projet, la conservation de la session lorsque l’on passe entre Terminal et Chat IA, et l’absence de contournement de la politique PowerShell.
 

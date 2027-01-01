@@ -34,6 +34,12 @@ MCP and workflow integrations must use explicit allowlists, scoped permissions, 
 - Background tasks should be cancellable and observable.
 - Remote API use should be disclosed clearly in the UI; chat content may leave the device when a cloud provider is selected.
 
+## Personal memory
+
+The notes table lives beside turns in akasia.sqlite3. The schema is initialized on first use. Note content and its normalized search text are stored in plaintext. Parameterized queries return paginated previews. Reading, updating and deleting notes require the main window. The robot can append short notes through a separate command. A notification invalidates the list without exposing the note body to the robot.
+
+The chat accepts one optional note ID and revision. The backend verifies the revision, reads the current content, then appends that content to the outbound user message as reference data. Only the original question and the resulting answer are written to turns. Answers can quote the note and enter subsequent conversation context. CLI sessions receive no note attachments.
+
 ## Cross-platform reality
 
 One codebase does not mean one universal binary. Native installers are built on appropriate operating-system runners. Some capabilities, window behaviors, credential stores, and packaging formats require platform-specific implementations and tests.
