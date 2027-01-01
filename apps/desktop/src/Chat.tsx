@@ -14,7 +14,7 @@ function preset(i: number) {
   return localStorage.getItem("model." + providers[i][0]) || providers[i][2];
 }
 
-export default function Chat() {
+export default function Chat({ prepare }: { prepare: (text: string) => void }) {
   const [index, select] = useState(() =>
     Math.max(
       0,
@@ -209,6 +209,20 @@ export default function Chat() {
           <article key={i} className={"message " + m.role}>
             <small>{m.role === "user" ? "TOI" : name}</small>
             <p>{m.content}</p>
+            {m.role === "assistant" &&
+              Array.from(
+                m.content.matchAll(
+                  /`{3}(?:sh|shell|bash|zsh|powershell|pwsh|ps1|console)?[ \t]*\r?\n([^\r\n]+)\r?\n`{3}/gi,
+                ),
+              ).map(([_, cmd], j) => (
+                <button
+                  className="prepare"
+                  key={j}
+                  onClick={() => prepare(cmd)}
+                >
+                  Relire dans Terminal · {cmd.slice(0, 42)}
+                </button>
+              ))}
           </article>
         ))}
         {pending && (

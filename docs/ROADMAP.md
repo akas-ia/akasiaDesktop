@@ -20,11 +20,11 @@
 - [x] SQLite conversation history
 
 ## 0.3 — Developer workspace
-- [ ] PTY-backed terminal sessions
-- [ ] Platform shell detection
-- [ ] Project/workspace selection
-- [ ] Command approval and execution log
-- [ ] OpenCode integration
+- [x] PTY-backed terminal sessions
+- [x] OS-specific shell choices (installation required)
+- [x] Project/workspace selection
+- [x] Reviewed command submission and in-memory activity log
+- [x] OpenCode integration
 
 ## 0.4 — Automation
 - [ ] MCP client and tool registry

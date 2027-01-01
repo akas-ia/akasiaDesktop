@@ -1,0 +1,170 @@
+main.wide {
+  padding: 0 3vw;
+}
+.workspace {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 72px);
+  min-height: 385px;
+  gap: 8px;
+  padding: 13px 0;
+  font-size: 13px;
+}
+.workspace button,
+.prepare {
+  padding: 8px 11px;
+  border-radius: 8px;
+}
+.workspace :disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+.workspace select,
+.workspace input:not([type="checkbox"]) {
+  background: #1b2b40;
+  color: #eff5ff;
+  border: 1px solid #3c5269;
+  border-radius: 8px;
+  padding: 8px;
+  font: inherit;
+  min-width: 0;
+}
+.project,
+.sessionBar,
+.tabList,
+.compose > div:not(.prompt) {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.project select,
+.compose input:not([type="checkbox"]) {
+  flex: 1;
+}
+.sessionBar,
+.tabList {
+  overflow: auto;
+  white-space: nowrap;
+  flex-shrink: 0;
+  padding-bottom: 3px;
+}
+.sessionBar button:last-child {
+  margin-left: auto;
+}
+.workspace .accent {
+  background: #83ebd9;
+  color: #101727;
+  font-weight: 600;
+}
+.workspace .accent:hover {
+  background: #a6f5e8;
+}
+.tabList span {
+  background: #172231;
+  border-radius: 8px;
+}
+.tabList .chosen {
+  color: #83ebd9;
+  background: #21374a;
+}
+.tabList span button:last-child {
+  padding-left: 6px;
+}
+.stage,
+.journal {
+  border: 1px solid #31425a;
+  background: #080f1c;
+  border-radius: 12px;
+  min-height: 120px;
+  flex: 1;
+  padding: 12px;
+  overflow: hidden;
+}
+.screen {
+  height: 100%;
+  width: 100%;
+}
+.emptyTerm {
+  display: grid;
+  place-content: center;
+  height: 100%;
+  text-align: center;
+}
+.emptyTerm code {
+  font-size: 28px;
+  color: #83ebd9;
+}
+.emptyTerm h2 {
+  margin: 8px 0 2px;
+}
+.emptyTerm p {
+  margin: 4px 0;
+}
+.workspace .xterm textarea {
+  padding: 0;
+}
+.workspace .xterm textarea:focus {
+  outline: none;
+}
+.journal {
+  overflow: auto;
+}
+.journal article {
+  padding: 12px;
+  border-top: 1px solid #304359;
+}
+.workspace pre {
+  font: 14px/1.5 monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 105px;
+  overflow: auto;
+  color: #9aefde;
+  background: #080f1c;
+  padding: 8px;
+}
+.prompt {
+  padding: 10px;
+  border: 1px solid #bba178;
+  border-radius: 9px;
+  color: #ffca98;
+}
+.compose label {
+  display: inline-block;
+  margin: 7px 10px 0 0;
+  font-size: 12px;
+}
+.compose input[type="checkbox"] {
+  accent-color: #83ebd9;
+}
+.workspace .cwd {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.prepare {
+  color: #83ebd9;
+  border: 1px solid #316d72;
+  margin-top: 8px;
+  font-size: 12px;
+}
+@media (max-width: 660px) {
+  .workspace {
+    font-size: 12px;
+  }
+  .workspace button {
+    padding: 8px 6px;
+  }
+  .sessionBar {
+    gap: 2px;
+  }
+  .sessionBar select {
+    padding: 6px;
+  }
+  header {
+    font-size: 12px;
+  }
+  main {
+    padding: 0 3vw;
+  }
+}

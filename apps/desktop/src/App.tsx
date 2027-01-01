@@ -3,10 +3,11 @@ import { invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { RobotAvatar } from "./components/RobotAvatar";
 import Chat from "./Chat";
+import Workspace from "./Workspace";
 
 const native = isTauri();
 const tools = [
-  ["terminal", "Terminal", ">_", "Shell du système"],
+  ["terminal", "Terminal externe", ">_", "Shell du système"],
   ["opencode", "OpenCode", "◇", "Agent en ligne de commande"],
   ["editor", "VS Code", "</>", "Éditeur de code"],
 ];
@@ -16,7 +17,8 @@ export default function App() {
   );
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState(false);
-  const [chat, setChat] = useState(false);
+  const [page, setPage] = useState("tools");
+  const [suggestion, suggest] = useState<{ text: string } | null>(null);
   const [status, setStatus] = useState("");
   const origin = useRef<number[] | null>(null);
   const dragged = useRef(false);
@@ -104,20 +106,29 @@ export default function App() {
       </div>
     );
   return (
-    <main>
+    <main className={page === "terminal" ? "wide" : ""}>
       <header>
         <strong>AKASIA</strong>
-        <button aria-pressed={!chat} onClick={() => setChat(false)}>
+        <button
+          aria-pressed={page === "tools"}
+          onClick={() => setPage("tools")}
+        >
           Outils
         </button>
-        <button aria-pressed={chat} onClick={() => setChat(true)}>
+        <button aria-pressed={page === "chat"} onClick={() => setPage("chat")}>
           Chat IA
+        </button>
+        <button
+          aria-pressed={page === "terminal"}
+          onClick={() => setPage("terminal")}
+        >
+          Terminal
         </button>
         <button onClick={() => action("quit")}>
           {native ? "Quitter" : "Voir le robot"}
         </button>
       </header>
-      <section hidden={chat}>
+      <section hidden={page !== "tools"}>
         <div className="hero">
           <div>
             <small>COMPAGNON DE BUREAU</small>
@@ -148,8 +159,16 @@ export default function App() {
               : "Aperçu web · Les raccourcis sont disponibles dans l’application bureau.")}
         </footer>
       </section>
-      <div hidden={!chat}>
-        <Chat />
+      <div hidden={page !== "chat"}>
+        <Chat
+          prepare={(text) => {
+            suggest({ text });
+            setPage("terminal");
+          }}
+        />
+      </div>
+      <div hidden={page !== "terminal"}>
+        <Workspace suggestion={suggestion} />
       </div>
     </main>
   );

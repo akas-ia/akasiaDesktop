@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source sous licence Apache-2.0. Version 0.2 alpha.
+Compagnon de bureau open source sous licence Apache-2.0. Version 0.3 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -9,6 +9,8 @@ Compagnon de bureau open source sous licence Apache-2.0. Version 0.2 alpha.
 La version bureau ouvre un petit robot près du coin inférieur droit. Clique pour ouvrir le panneau. Maintiens le bouton gauche et déplace la souris pour changer sa position. Un clic droit donne accès aux raccourcis et à Quitter. Fermer le panneau garde le robot actif.
 
 Les raccourcis ouvrent des applications externes. Installe OpenCode et VS Code séparément et vérifie leur présence dans le PATH du processus graphique. Le message de lancement confirme la création du processus initial, sans garantir que la commande interne a abouti. Le chat prend en charge OpenAI, Claude, Gemini et Ollama. Voir le [guide de configuration et de confidentialité](docs/CHAT.md).
+
+Ouvre **Terminal** pour travailler dans plusieurs dossiers et exécuter des commandes après relecture. Voir le [guide du terminal et des projets](docs/TERMINAL.md).
 
 ## Développement sans Docker
 

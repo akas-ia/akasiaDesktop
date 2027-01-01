@@ -1,4 +1,4 @@
-# Akasia Desktop 0.2 alpha — Windows x64
+# Akasia Desktop 0.3 alpha — Windows x64
 
 Extrais tout le ZIP. Quitte les instances existantes par clic droit sur le robot, puis choisis une seule méthode.
 
@@ -33,4 +33,4 @@ Sélectionne ensuite le même fournisseur dans Chat IA. Le démarrage automatiqu
 
 Un fil par couple fournisseur et modèle. Les échanges terminés sont stockés en clair dans akasia.sqlite3 dans le répertoire de données de l'application. Les 100 derniers échanges sont affichés, les huit derniers accompagnent la prochaine question. Effacer puis Confirmer supprime tout le fil local sélectionné, y compris les échanges plus anciens. Cette action ne supprime pas les copies éventuelles chez le fournisseur. Ne saisis jamais de clé ni de secret dans un message.
 
-Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.2
+Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.3
