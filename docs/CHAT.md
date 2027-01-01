@@ -1,4 +1,4 @@
-# Akasia Desktop 0.6.0 alpha — Windows x64
+# Akasia Desktop 0.7.0 alpha — Windows x64
 
 Extrais tout le ZIP. Quitte les instances existantes par clic droit sur le robot, puis choisis une seule méthode.
 
@@ -60,4 +60,6 @@ Un fil par couple fournisseur et modèle. Les échanges terminés sont stockés 
 
 Le guide Projets.txt explique comment organiser tes tâches et associer des notes, documents et échanges à un projet.
 
-Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.6.0
+Le guide Routines.txt explique comment programmer un bilan local et tester les connecteurs MCP et n8n.
+
+Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.7.0

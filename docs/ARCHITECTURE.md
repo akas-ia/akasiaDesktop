@@ -55,3 +55,7 @@ One codebase does not mean one universal binary. Native installers are built on 
 ## Projects
 
 The main window calls the typed Rust command `project_action`. SQLite stores projects, their tasks and links in the existing application database. The `project_items` view exposes notes, indexed documents and individual API exchanges. Deletion triggers remove stale links before source IDs can be reused. Deleting a project removes its tasks and links while preserving the original resources. Dates are calendar days in local time. No project data is automatically attached to model requests.
+
+## Routines
+
+A native thread checks the local clock every 30 seconds. An immediate SQLite transaction claims the calendar date, generates the report and trims the history atomically. Both windows can read the unread flag. Only the main window can read reports, configure the schedule or request an external action. A native confirmation precedes each webhook or MCP operation. The scheduler has no connector path. MCP initializes a fresh session per operation and forwards the negotiated session ID within that operation. No automatic retries or redirects are performed.

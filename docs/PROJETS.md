@@ -1,4 +1,4 @@
-# Projets · Akasia Desktop 0.6.0 alpha
+# Projets · Akasia Desktop 0.7.0 alpha
 
 ## Organiser son travail
 
@@ -6,7 +6,7 @@ Dans **Projets**, choisis **+ Nouveau projet**, saisis un nom puis clique sur **
 
 Saisis une **Nouvelle tâche**, ajoute éventuellement une échéance et clique sur **Ajouter**. Passe de **À faire** à **En cours** puis à **Terminée**. La colonne de gauche indique ta progression. Utilise le filtre pour repérer les tâches restantes et celles en retard.
 
-Les échéances suivent la date locale. Une tâche encore ouverte aujourd’hui et prévue pour aujourd’hui sera en retard demain. Aucun rappel automatique n’est envoyé. **Modifier** permet de corriger le texte et la date. Pour supprimer une tâche, utilise **×** puis confirme.
+Les échéances suivent la date locale. Une tâche encore ouverte aujourd’hui et prévue pour aujourd’hui sera en retard demain. Dans **Routines**, tu peux programmer un bilan global des échéances. **Modifier** permet de corriger le texte et la date. Pour supprimer une tâche, utilise **×** puis confirme.
 
 ## Rassembler ses sources
 

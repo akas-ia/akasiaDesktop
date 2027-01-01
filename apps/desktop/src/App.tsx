@@ -3,6 +3,7 @@ import QuickInput from "./QuickInput";
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { RobotAvatar } from "./components/RobotAvatar";
+import Routines from "./Routines";
 import Projects from "./Projects";
 import Chat from "./Chat";
 import Documents, { type Source } from "./Documents";
@@ -19,6 +20,9 @@ export default function App() {
   const [floating, setFloating] = useState(
     native ? getCurrentWindow().label === "robot" : location.hash === "#robot",
   );
+  const [unread,mark]=useState(false);
+  const refresh=()=>{if(native)void invoke<boolean>("unread").then(mark).catch(()=>{})};
+  useEffect(()=>{refresh();const id=setInterval(refresh,20000);return()=>clearInterval(id)},[]);
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState(false);
   const [page, setPage] = useState("tools");
@@ -101,9 +105,9 @@ export default function App() {
         }}
       >
         <button
-          className="robot"
+          className={unread?"robot notice":"robot"}
           aria-label="Ouvrir Akasia"
-          title="Clic pour ouvrir · Glisser pour déplacer · Clic droit pour les outils"
+          title={unread?"Nouveau bilan dans Routines":"Clic pour ouvrir · Glisser pour déplacer · Clic droit pour les outils"}
           onPointerEnter={() => setActive(true)}
           onPointerLeave={() => setActive(false)}
           onPointerDown={(e) => {
@@ -181,6 +185,7 @@ export default function App() {
         </button>
         <button aria-pressed={page === "memory"} onClick={() => setPage("memory")}>Mémoire</button>
         <button aria-pressed={page === "documents"} onClick={() => setPage("documents")}>Documents</button>
+        <button aria-pressed={page==="routines"} onClick={()=>setPage("routines")}>{unread?"● ":""}Routines</button>
         <button onClick={() => action("quit")}>
           {native ? "Quitter" : "Voir le robot"}
         </button>
@@ -216,6 +221,7 @@ export default function App() {
               : "Aperçu web · Les raccourcis sont disponibles dans l’application bureau.")}
         </footer>
       </section>
+      {page==="routines"&&<Routines unread={unread} refresh={refresh}/>}
       <div hidden={page !== "projects"}>
         <Projects visible={page === "projects"} />
       </div>

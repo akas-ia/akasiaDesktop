@@ -52,11 +52,12 @@
 - [x] Link notes, indexed documents and individual API exchanges to multiple projects
 
 ## 0.7 — Agents and automation
-- [ ] MCP client and tool registry
-- [ ] Permission scopes and confirmation UX
-- [ ] Workflow definitions
-- [ ] n8n integration
-- [ ] Task scheduler and notifications
+- [x] Local daily or weekly project report and companion unread indicator
+- [x] Manual n8n webhook with explicit payload and per-request confirmation
+- [x] MCP HTTP tool discovery and invocation with per-operation approval
+- [ ] Multiple user-defined workflows and native notifications
+- [ ] Authenticated connectors, persistent tool registry and granular scopes
+- [ ] Natural-language routine creation with preview and validation
 
 ## 1.0 — Community release
 - [ ] Accessibility and localization

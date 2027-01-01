@@ -1,0 +1,116 @@
+.routines {
+  height: calc(100vh - 72px);
+  overflow: auto;
+  padding: 20px 2px 32px;
+  font-size: 14px;
+  color: #ecf4ff;
+  overflow-wrap: anywhere;
+}
+.routines h2,
+.routines h3 {
+  margin: 0 auto 0 0;
+}
+.routines h3 {
+  font-size: 16px;
+}
+.rRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 6px 0;
+}
+.rCard,
+.routines details {
+  border: 1px solid #ffffff20;
+  background: #162438;
+  border-radius: 14px;
+  padding: 16px;
+  margin: 16px 0;
+}
+.routines p {
+  font-size: 13px;
+  color: #b5c8de;
+  line-height: 1.55;
+}
+.routines button,
+.routines input,
+.routines textarea,
+.routines select {
+  border: 1px solid #425771;
+  font: inherit;
+  border-radius: 8px;
+  padding: 8px 10px;
+  color: inherit;
+  background: #101b2c;
+  max-width: 100%;
+  color-scheme: dark;
+  accent-color: #83ebd9;
+}
+.routines textarea {
+  width: 100%;
+  font-family: monospace;
+  margin-bottom: 8px;
+}
+.routines input[type="url"] {
+  flex: 1;
+  min-width: 175px;
+}
+.routines button[aria-pressed="true"],
+.routines summary,
+.routines [role="status"] {
+  color: #83ebd9;
+  cursor: pointer;
+}
+.routines button.primary {
+  background: #83ebd9;
+  color: #10243a;
+  font-weight: 600;
+}
+.routines button:hover {
+  border-color: #83ebd9;
+}
+.routines pre {
+  white-space: pre-wrap;
+  line-height: 1.6;
+  font-family: inherit;
+  overflow-wrap: anywhere;
+}
+.robot.notice:after {
+  content: "";
+  position: absolute;
+  top: 10px;
+  right: 13px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: #ffbf70;
+  border: 2px solid #162438;
+}
+.robot.notice {
+  position: relative;
+}
+@media (max-width: 850px) {
+  main header strong {
+    display: none;
+  }
+  main header button {
+    padding: 7px 4px;
+    font-size: 12px;
+  }
+  main header {
+    justify-content: space-between;
+    gap: 0;
+  }
+}
+@media (max-width: 590px) {
+  main header {
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 1px 5px;
+  }
+  main header button:last-child {
+    margin-left: 0;
+  }
+}

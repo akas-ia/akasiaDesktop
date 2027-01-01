@@ -51,7 +51,7 @@ pub enum Action {
 }
 const DB: &str = "Projets indisponibles. Réessaie.";
 const MISSING: &str = "Élément introuvable. Actualise la liste.";
-fn init(db: &Connection) -> Result<(), String> {
+pub(crate) fn init(db: &Connection) -> Result<(), String> {
     crate::gateway::init(db).map_err(|_| DB)?;
     crate::memory::init(db)?;
     crate::documents::init(db)?;

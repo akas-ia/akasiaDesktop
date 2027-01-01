@@ -1,6 +1,8 @@
+mod automation;
 mod chat;
 mod cli;
 mod commands;
+mod connectors;
 mod documents;
 mod extract;
 mod gateway;
@@ -10,6 +12,7 @@ mod memory;
 mod notes;
 mod projects;
 mod pty;
+mod routines;
 mod terminal;
 use std::sync::Mutex;
 use tauri::{ipc::Channel, Manager, WindowEvent};
@@ -154,6 +157,7 @@ pub fn run() {
                 let _ = robot.set_position(tauri::PhysicalPosition::new(x, y));
             }
             robot.show()?;
+            automation::start(app.handle().clone());
             Ok(())
         })
         .on_window_event(|w, event| {
@@ -170,6 +174,9 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             project_action,
+            automation::routine_action,
+            automation::unread,
+            automation::external_action,
             terminal::terminal_info,
             terminal::terminal_start,
             terminal::terminal_close,
