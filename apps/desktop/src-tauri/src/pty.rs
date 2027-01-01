@@ -1,4 +1,4 @@
-use portable_pty::{native_pty_system, CommandBuilder, MasterPty, PtySize};
+use portable_pty::{native_pty_system, MasterPty, PtySize};
 use std::{
     collections::HashMap,
     io::{Read, Write},
@@ -35,31 +35,11 @@ fn size(cols: u16, rows: u16) -> PtySize {
     }
 }
 
-fn shell(kind: &str) -> Result<CommandBuilder, String> {
-    let program = match kind {
-        "bash" if cfg!(windows) => r"C:\Program Files\Git\bin\bash.exe".to_owned(),
-        "bash" | "zsh" | "pwsh" => kind.to_owned(),
-        "powershell" if cfg!(windows) => "powershell.exe".into(),
-        "opencode" if cfg!(windows) => "powershell.exe".into(),
-        "opencode" => "opencode".into(),
-        _ => return Err("Choix de terminal non pris en charge".into()),
-    };
-    let mut cmd = CommandBuilder::new(program);
-    if kind == "opencode" && cfg!(windows) {
-        cmd.args(["-NoProfile", "-Command", "opencode"]);
-    }
-    for name in crate::gateway::KEYS {
-        cmd.env_remove(name);
-    }
-    cmd.env("TERM", "xterm-256color");
-    cmd.env("COLORTERM", "truecolor");
-    Ok(cmd)
-}
-
 impl Sessions {
     pub fn start(
         &self,
-        kind: &str,
+        shell: &str,
+        agent: Option<&str>,
         folder: &Path,
         cols: u16,
         rows: u16,
@@ -68,7 +48,7 @@ impl Sessions {
         if !folder.is_absolute() || !folder.is_dir() {
             return Err("Dossier introuvable. Choisis un autre projet.".into());
         }
-        let mut cmd = shell(kind)?;
+        let mut cmd = crate::cli::command(shell, agent)?;
         cmd.cwd(folder);
         let mut map = self.0.lock().unwrap();
         if map.len() >= 8 {
@@ -80,7 +60,10 @@ impl Sessions {
         let mut reader = pair.master.try_clone_reader().map_err(|e| e.to_string())?;
         let mut writer = pair.master.take_writer().map_err(|e| e.to_string())?;
         let mut child = pair.slave.spawn_command(cmd).map_err(|_| {
-            format!("Impossible de lancer {kind}. Vérifie son installation et le PATH.")
+            format!(
+                "Impossible de lancer {} via {shell}. Vérifie son installation et le PATH.",
+                agent.unwrap_or(shell)
+            )
         })?;
         drop(pair.slave);
         let id = NEXT.fetch_add(1, Ordering::Relaxed);
@@ -180,12 +163,62 @@ mod tests {
     #[test]
     fn rejects_invalid_input() {
         let pool = Sessions::default();
-        assert!(shell("bash -c whoami").is_err());
+        assert!(crate::cli::command("bash -c whoami", None).is_err());
         assert!(pool
-            .start("bash", Path::new("relative"), 80, 20, |_| true)
+            .start("bash", None, Path::new("relative"), 80, 20, |_| true)
             .is_err());
         assert!(pool.write(555, "x".into()).is_err());
         assert_eq!(size(0, 65535).rows, 250);
+    }
+    #[cfg(unix)]
+    #[test]
+    fn cli_runs_in_selected_shell_and_project() {
+        use std::{env, fs, os::unix::fs::PermissionsExt};
+        struct RestorePath(Option<std::ffi::OsString>);
+        impl Drop for RestorePath {
+            fn drop(&mut self) {
+                if let Some(path) = self.0.take() {
+                    env::set_var("PATH", path);
+                } else {
+                    env::remove_var("PATH");
+                }
+            }
+        }
+        let dir = env::temp_dir().join(format!("akasia-pty-cli-{}", std::process::id()));
+        fs::create_dir_all(&dir).unwrap();
+        let executable = dir.join("codex");
+        fs::write(&executable, "#!/bin/sh\nprintf 'AGENT_START %s\\n' \"$PWD\"\nread line\nprintf 'AGENT_INPUT %s\\n' \"$line\"\n").unwrap();
+        fs::set_permissions(&executable, fs::Permissions::from_mode(0o755)).unwrap();
+        let original = env::var_os("PATH");
+        let _restore = RestorePath(original.clone());
+        let paths = std::iter::once(dir.clone())
+            .chain(original.as_deref().into_iter().flat_map(env::split_paths));
+        env::set_var("PATH", env::join_paths(paths).unwrap());
+        let pool = Sessions::default();
+        let (tx, rx) = std::sync::mpsc::channel();
+        let id = pool
+            .start("sh", Some("codex"), &dir, 80, 24, move |v| {
+                tx.send(v).is_ok()
+            })
+            .unwrap();
+        pool.write(id, "bonjour\r".into()).unwrap();
+        let mut output = vec![];
+        loop {
+            let bytes = rx.recv_timeout(Duration::from_secs(8)).unwrap();
+            if bytes.is_empty() {
+                break;
+            }
+            output.extend(bytes);
+        }
+        let text = String::from_utf8_lossy(&output);
+        assert!(
+            text.contains("AGENT_START")
+                && text.contains(dir.to_str().unwrap())
+                && text.contains("AGENT_INPUT bonjour"),
+            "{text}"
+        );
+        pool.shutdown();
+        fs::remove_dir_all(dir).unwrap();
     }
     #[cfg(unix)]
     #[test]
@@ -193,7 +226,7 @@ mod tests {
         let pool = Sessions::default();
         let (tx, rx) = std::sync::mpsc::channel();
         let id = pool
-            .start("bash", Path::new("/tmp"), 80, 24, move |v| {
+            .start("bash", None, Path::new("/tmp"), 80, 24, move |v| {
                 tx.send(v).is_ok()
             })
             .unwrap();

@@ -9,7 +9,7 @@ import Workspace from "./Workspace";
 const native = isTauri();
 const tools = [
   ["terminal", "Terminal externe", ">_", "Shell du système"],
-  ["opencode", "OpenCode", "◇", "Agent en ligne de commande"],
+  ["agents", "Agents CLI", "◇", "OpenCode, Codex, Claude Code…"],
   ["editor", "VS Code", "</>", "Éditeur de code"],
 ];
 export default function App() {
@@ -19,6 +19,8 @@ export default function App() {
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState(false);
   const [page, setPage] = useState("tools");
+  const [chatMode, setChatMode] = useState<"api" | "cli">("api");
+  const terminalVisible = page === "terminal" || (page === "chat" && chatMode === "cli");
   const [suggestion, suggest] = useState<{ text: string } | null>(null);
   const [status, setStatus] = useState("");
   const origin = useRef<number[] | null>(null);
@@ -28,13 +30,17 @@ export default function App() {
   const [arrival, setArrival] = useState(0);
   function receive(text: string) {
     setDraft((old) => [old, text].filter(Boolean).join("\n"));
+    setChatMode("api");
     setPage("chat");
     setArrival((n) => n + 1);
   }
   useEffect(() => {
     if (!native || floating) return;
-    const sink = new Channel<string>();
-    sink.onmessage = receive;
+    const sink = new Channel<{ kind: "draft"; text: string } | { kind: "agents" }>();
+    sink.onmessage = (action) => {
+      if (action.kind === "draft") receive(action.text);
+      else { setChatMode("cli"); setPage("chat"); }
+    };
     void invoke("connect_chat", { sink }).catch(() =>
       setStatus("Saisie rapide indisponible."),
     );
@@ -43,6 +49,16 @@ export default function App() {
   async function action(tool: string) {
     setMenu(false);
     setStatus("");
+    if (tool === "agents") {
+      if (floating && native) {
+        try { await invoke("show_agents"); } catch (e) { setStatus(String(e)); }
+      } else {
+        setFloating(false);
+        setChatMode("cli");
+        setPage("chat");
+      }
+      return;
+    }
     if (!native) {
       if (tool === "show_panel" || tool === "quit")
         setFloating(tool === "quit");
@@ -132,7 +148,7 @@ export default function App() {
       </div>
     );
   return (
-    <main className={page === "terminal" ? "wide" : ""}>
+    <main className={(terminalVisible ? "wide " : "") + (page === "chat" ? "chat-mode" : "")}>
       <header>
         <strong>AKASIA</strong>
         <button
@@ -185,7 +201,11 @@ export default function App() {
               : "Aperçu web · Les raccourcis sont disponibles dans l’application bureau.")}
         </footer>
       </section>
-      <div hidden={page !== "chat"}>
+      <div className="chatSwitch" hidden={page !== "chat"} role="group" aria-label="Mode de chat">
+        <button aria-pressed={chatMode === "api"} onClick={() => setChatMode("api")}>Conversation API</button>
+        <button aria-pressed={chatMode === "cli"} onClick={() => setChatMode("cli")}>Agents CLI</button>
+      </div>
+      <div hidden={page !== "chat" || chatMode !== "api"}>
         <Chat
           draft={draft}
           setDraft={setDraft}
@@ -196,8 +216,8 @@ export default function App() {
           }}
         />
       </div>
-      <div hidden={page !== "terminal"}>
-        <Workspace suggestion={suggestion} />
+      <div hidden={!terminalVisible}>
+        <Workspace suggestion={suggestion} visible={terminalVisible} cliMode={page === "chat" && chatMode === "cli"} />
       </div>
     </main>
   );

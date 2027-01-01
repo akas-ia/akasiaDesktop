@@ -1,4 +1,5 @@
 mod chat;
+mod cli;
 mod commands;
 mod gateway;
 mod launcher;
@@ -10,14 +11,20 @@ use tauri::{ipc::Channel, Manager, WindowEvent};
 #[derive(Default)]
 struct Companion {
     anchor: Mutex<Option<tauri::PhysicalPosition<i32>>>,
-    chat: Mutex<Option<Channel<String>>>,
+    chat: Mutex<Option<Channel<PanelAction>>>,
 }
 
+#[derive(Clone, serde::Serialize)]
+#[serde(tag = "kind", rename_all = "snake_case")]
+enum PanelAction {
+    Draft { text: String },
+    Agents,
+}
 #[tauri::command]
 fn connect_chat(
     window: tauri::WebviewWindow,
     state: tauri::State<Companion>,
-    sink: Channel<String>,
+    sink: Channel<PanelAction>,
 ) -> Result<(), String> {
     if window.label() != "main" {
         return Err("Panneau requis".into());
@@ -42,7 +49,20 @@ fn quick_draft(
         .clone()
         .ok_or("Chat en préparation")?;
     show_panel(window.app_handle().clone())?;
-    sink.send(text).map_err(|e| e.to_string())
+    sink.send(PanelAction::Draft { text })
+        .map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn show_agents(app: tauri::AppHandle, state: tauri::State<Companion>) -> Result<(), String> {
+    let sink = state
+        .chat
+        .lock()
+        .map_err(|_| "Panneau indisponible")?
+        .clone()
+        .ok_or("Panneau en préparation")?;
+    show_panel(app)?;
+    sink.send(PanelAction::Agents).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -141,6 +161,7 @@ pub fn run() {
             quick_size,
             quick_draft,
             show_panel,
+            show_agents,
             quit,
             launcher::launch
         ])

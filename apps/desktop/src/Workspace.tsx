@@ -6,16 +6,14 @@ import "@xterm/xterm/css/xterm.css";
 import "./workspace.css";
 
 const native = isTauri();
-const labels: Record<string, string> = {
-  powershell: "PowerShell",
-  pwsh: "PowerShell 7",
-  bash: "Bash",
-  zsh: "Zsh",
-  opencode: "OpenCode",
-};
+type Choice = { id: string; label: string; available: boolean };
+type Catalog = { home: string; shells: Choice[]; agents: Choice[] };
 type Tab = {
   id: number;
-  kind: string;
+  shell: string;
+  shellLabel: string;
+  agent: string | null;
+  agentLabel: string;
   folder: string;
   term: Terminal;
   fit: FitAddon;
@@ -36,7 +34,7 @@ function loadProjects(): string[] {
   }
 }
 function name(t: Tab) {
-  return labels[t.kind] + " " + t.id;
+  return (t.agent ? t.agentLabel + " · " : "") + t.shellLabel + " " + t.id;
 }
 function send(tab: Tab, data: string) {
   const next = tab.queue.then(() =>
@@ -67,15 +65,20 @@ function Screen({ tab, visible }: { tab: Tab; visible: boolean }) {
 }
 
 export default function Workspace({
-  suggestion,
+  suggestion, visible, cliMode,
 }: {
+  visible: boolean;
+  cliMode: boolean;
   suggestion: { text: string } | null;
 }) {
   const [projects, setProjects] = useState(loadProjects);
   const [home, setHome] = useState("");
   const [folder, choose] = useState(projects[0] || "");
-  const [shells, setShells] = useState<string[]>([]);
-  const [kind, pick] = useState("");
+  const [shells, setShells] = useState<Choice[]>([]);
+  const [agents, setAgents] = useState<Choice[]>([]);
+  const [shell, pick] = useState("");
+  const [agent, pickAgent] = useState("");
+  const [scanning, setScanning] = useState(false);
   const [tabs, update] = useState<Tab[]>([]);
   const [selected, select] = useState(0);
   const current = tabs.find((t) => t.id === selected);
@@ -91,22 +94,36 @@ export default function Workspace({
   const [saved, save] = useState(true);
   const [composer, compose] = useState(false);
   const live = useRef(new Set<Tab>());
+  async function refresh() {
+    if (!native) return;
+    setScanning(true);
+    try {
+      const info = await invoke<Catalog>("terminal_info");
+      setShells(info.shells);
+      setAgents(info.agents);
+      pick((current) => {
+        const preferred = current || localStorage.getItem("terminal.shell");
+        return info.shells.find((s) => s.available && s.id === preferred)?.id
+          || info.shells.find((s) => s.available)?.id || "";
+      });
+      pickAgent((current) => {
+        const preferred = current || localStorage.getItem("terminal.agent");
+        return info.agents.find((a) => a.id === preferred)?.id
+          || info.agents.find((a) => a.available)?.id || info.agents[0]?.id || "";
+      });
+      setHome(info.home);
+      choose((prev) => prev || info.home);
+      if (!info.shells.some((s) => s.available)) warn("Aucun shell disponible. Vérifie ton PATH.");
+      else warn("");
+    } catch (e) {
+      warn(String(e));
+    } finally {
+      setScanning(false);
+    }
+  }
   useEffect(() => {
     if (!native) return;
-    invoke<[string, string]>("terminal_info")
-      .then(([os, dir]) => {
-        const list =
-          os === "windows"
-            ? ["powershell", "pwsh", "bash"]
-            : os === "macos"
-              ? ["zsh", "bash", "pwsh"]
-              : ["bash", "zsh", "pwsh"];
-        setShells(list);
-        pick(list[0]);
-        setHome(dir);
-        choose((prev) => prev || dir);
-      })
-      .catch((e) => warn(String(e)));
+    void refresh();
     const pool = live.current;
     return () => {
       for (const t of pool) {
@@ -147,8 +164,10 @@ export default function Workspace({
       warn(String(e));
     }
   }
-  async function start(tool: string) {
-    if (busy || !folder || !native) return;
+  async function start(selectedAgent: string | null) {
+    const interpreter = shells.find((s) => s.id === shell && s.available);
+    const application = agents.find((a) => a.id === selectedAgent);
+    if (disabled || !interpreter || (selectedAgent && !application)) return;
     setBusy(true);
     warn("");
     const term = new Terminal({
@@ -170,7 +189,10 @@ export default function Workspace({
     const tab: Tab = {
       term,
       fit,
-      kind: tool,
+      shell,
+      shellLabel: interpreter.label,
+      agent: selectedAgent,
+      agentLabel: application?.label || "",
       folder,
       id: 0,
       ended: false,
@@ -188,7 +210,8 @@ export default function Workspace({
     };
     try {
       tab.id = await invoke<number>("terminal_start", {
-        kind: tool,
+        shell,
+        agent: selectedAgent,
         folder,
         cols: term.cols,
         rows: term.rows,
@@ -235,6 +258,7 @@ export default function Workspace({
       !review ||
       review.target !== current ||
       current.ended ||
+      current.agent ||
       review.text !== draft ||
       busy
     )
@@ -268,7 +292,7 @@ export default function Workspace({
     /[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069\ufeff]/.test(
       draft,
     );
-  const disabled = !native || busy || !folder || tabs.length >= 8;
+  const disabled = !native || busy || scanning || !folder || !shell || tabs.length >= 8;
   return (
     <section className="workspace">
       <div className="project">
@@ -302,27 +326,35 @@ export default function Workspace({
         )}
       </div>
       <div className="sessionBar">
-        <select
-          aria-label="Shell"
-          value={kind}
-          onChange={(e) => pick(e.target.value)}
-        >
-          {shells.map((k) => (
-            <option key={k} value={k}>
-              {labels[k]}
-            </option>
-          ))}
-        </select>
-        <button
-          className="accent"
-          disabled={disabled || !kind}
-          onClick={() => start(kind)}
-        >
-          + Onglet
-        </button>
-        <button disabled={disabled} onClick={() => start("opencode")}>
-          OpenCode
-        </button>
+        <div className="launchGroup">
+          <label htmlFor="terminal-shell">Shell</label>
+          <select id="terminal-shell" value={shell} disabled={scanning || busy || !shells.length}
+            onChange={(e) => { pick(e.target.value); localStorage.setItem("terminal.shell", e.target.value); }}>
+            {!shell && <option value="">Aucun shell disponible</option>}
+            {shells.map((s) => (
+              <option key={s.id} value={s.id} disabled={!s.available}>
+                {s.label}{s.available ? "" : " · non détecté"}
+              </option>
+            ))}
+          </select>
+          <button className="accent" disabled={disabled} onClick={() => start(null)}>+ Onglet</button>
+        </div>
+        <div className="launchGroup">
+          <label htmlFor="terminal-agent">Agent</label>
+          <select id="terminal-agent" value={agent} disabled={scanning || busy || !agents.length}
+            onChange={(e) => { pickAgent(e.target.value); localStorage.setItem("terminal.agent", e.target.value); }}>
+            {!agent && <option value="">Agents CLI</option>}
+            {agents.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.label}{a.available ? " · détecté" : " · à vérifier"}
+              </option>
+            ))}
+          </select>
+          <button className="accent" disabled={disabled || !agent} onClick={() => start(agent)}>Lancer</button>
+          <button aria-label="Actualiser les installations" title="Rechercher les shells et agents dans le PATH"
+            disabled={!native || scanning || busy} onClick={refresh}>{scanning ? "…" : "↻"}</button>
+        </div>
+        <div className="sessionActions">
         <button
           aria-pressed={composer}
           onClick={() => {
@@ -342,7 +374,9 @@ export default function Workspace({
         >
           Journal ({entries.length})
         </button>
+        </div>
       </div>
+      {cliMode && <small className="cliHint">Choisis un shell et un agent installé. Chaque CLI utilise sa propre connexion et ses autorisations.</small>}
       {!!tabs.length && (
         <div className="tabList">
           {tabs.map((t) => (
@@ -383,13 +417,13 @@ export default function Workspace({
             <h2>Ouvre un terminal</h2>
             <p>
               {native
-                ? "Choisis un dossier, puis ouvre un onglet ou lance OpenCode."
+                ? "Choisis un dossier et un shell, puis ouvre un onglet ou lance un agent."
                 : "Le terminal est disponible dans Akasia Desktop."}
             </p>
           </div>
         )}
         {tabs.map((t) => (
-          <Screen key={t.id} tab={t} visible={t === current} />
+          <Screen key={t.id} tab={t} visible={visible && !history && t === current} />
         ))}
       </div>
       {history && (
@@ -444,7 +478,7 @@ export default function Workspace({
                   disabled={
                     !current ||
                     current.ended ||
-                    current.kind === "opencode" ||
+                    !!current.agent ||
                     invalid ||
                     busy
                   }
@@ -464,7 +498,7 @@ export default function Workspace({
                 Journal en mémoire
               </label>
               <small>
-                {!current || current.ended || current.kind === "opencode"
+                {!current || current.ended || !!current.agent
                   ? " Sélectionne un shell actif."
                   : invalid && draft
                     ? " Vérifie la longueur et les caractères invisibles."

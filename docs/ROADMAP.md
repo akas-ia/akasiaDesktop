@@ -26,7 +26,27 @@
 - [x] Reviewed command submission and in-memory activity log
 - [x] OpenCode integration
 
-## 0.4 — Automation
+## 0.3.3 — Shell selection and installed agents
+- [x] Detect available shells, remember selection and default to CMD on Windows
+- [x] Launch registered CLI agents in the selected shell and project
+- [x] Share CLI sessions between Chat IA and Terminal
+- [ ] Native interactive verification of installed agents across all supported platforms
+
+## 0.4 — Personal memory
+- [ ] User-controlled local knowledge store
+- [ ] Capture notes and manually selected conversation context
+- [ ] Search, inspect, edit and delete remembered information
+
+## 0.5 — Document retrieval
+- [ ] Import user-selected files and folders
+- [ ] Local indexing and retrieval augmented generation
+- [ ] Source references and index deletion
+
+## 0.6 — Personal organization
+- [ ] Tasks, projects and notes
+- [ ] Connect related knowledge and conversations
+
+## 0.7 — Agents and automation
 - [ ] MCP client and tool registry
 - [ ] Permission scopes and confirmation UX
 - [ ] Workflow definitions

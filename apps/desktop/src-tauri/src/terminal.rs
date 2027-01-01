@@ -9,10 +9,9 @@ fn check(window: &WebviewWindow) -> Result<(), String> {
     Ok(())
 }
 #[tauri::command]
-pub fn terminal_info(window: WebviewWindow) -> Result<(&'static str, PathBuf), String> {
+pub fn terminal_info(window: WebviewWindow) -> Result<crate::cli::Catalog, String> {
     check(&window)?;
-    Ok((
-        std::env::consts::OS,
+    Ok(crate::cli::catalog(
         window.path().home_dir().map_err(|e| e.to_string())?,
     ))
 }
@@ -29,7 +28,8 @@ pub async fn project_folder(window: WebviewWindow) -> Result<Option<PathBuf>, St
 pub async fn terminal_start(
     window: WebviewWindow,
     pool: State<'_, Sessions>,
-    kind: String,
+    shell: String,
+    agent: Option<String>,
     folder: PathBuf,
     cols: u16,
     rows: u16,
@@ -38,9 +38,14 @@ pub async fn terminal_start(
     check(&window)?;
     let handle = pool.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
-        handle.start(&kind, &folder, cols, rows, move |chunk| {
-            output.send(chunk).is_ok()
-        })
+        handle.start(
+            &shell,
+            agent.as_deref(),
+            &folder,
+            cols,
+            rows,
+            move |chunk| output.send(chunk).is_ok(),
+        )
     })
     .await
     .map_err(|e| e.to_string())?

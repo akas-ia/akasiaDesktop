@@ -1,20 +1,28 @@
-# Akasia Desktop 0.3 alpha — Terminal et projets
+# Akasia Desktop 0.3.3 alpha — Terminal et projets
 
 ## Ouvrir un projet
 
 1. Clique sur le robot, puis sur **Terminal** dans la barre du haut. Le raccourci de la page Outils ouvre toujours le terminal externe.
 2. Clique sur **+ Dossier** et choisis le répertoire local d’un projet. Akasia conserve jusqu’à 12 chemins sur cette machine. **Oublier** retire le raccourci sans modifier le disque.
-3. Choisis le shell et clique sur **+ Onglet**. Vérifie le répertoire courant avec `pwd`. Dans un dépôt Git, essaie `git status --short`.
+3. Choisis le shell et clique sur **+ Onglet**. Vérifie le répertoire courant avec `cd` sous CMD ou `pwd` sous Bash et PowerShell. Dans un dépôt Git, essaie `git status --short`.
 4. Ouvre un deuxième onglet dans un autre dossier. Le changement de dossier ne s’applique qu’aux prochains onglets. Chaque shell peut changer de dossier indépendamment. Le chemin en bas indique le dossier initial.
-5. Pour lancer l’agent dans le dossier sélectionné, clique sur **OpenCode**. Installe et configure le CLI séparément. Il utilise sa propre configuration et ses propres autorisations.
+5. Choisis l’agent dans le menu **Agent** et clique sur **Lancer**. Il utilise le shell et le dossier sélectionnés. Dans Chat IA, le mode **Agents CLI** donne accès aux mêmes sessions.
 
 Huit onglets au maximum. La croix d’un onglet actif demande confirmation. Fermer le panneau le masque. Pour sortir complètement, utilise Quitter. Enregistre ton travail et arrête tes tâches avant de quitter. Les programmes détachés peuvent survivre à la fermeture du shell.
 
 ## Shells
 
-- Windows x64 avec ConPTY disponible, PowerShell ou PowerShell 7 (pwsh). Pour Git Bash, le chemin prévu est C:\Program Files\Git\bin\bash.exe.
-- Linux et macOS, Bash, Zsh ou pwsh. Le programme doit être disponible dans le PATH de l’application.
-- L’application propose des choix par système. Elle ne vérifie pas toutes les installations au démarrage.
+- Windows x64 avec ConPTY disponible : CMD (choix initial), Bash (Git Bash, MSYS ou Cygwin selon installation), Windows PowerShell et PowerShell 7 (pwsh). WSL n’est pas encore proposé comme shell intégré.
+- Linux : Bash, Zsh, Fish, Sh, pwsh. macOS : Zsh, Bash, Fish, Sh, pwsh.
+- La liste indique les shells trouvés. Le choix est conservé sur cette machine. Chaque nouvel onglet utilise le shell choisi. Changer la sélection ne modifie pas les sessions ouvertes.
+- Akasia vérifie le PATH et plusieurs emplacements habituels. **Actualiser les installations** relance la détection. Si le PATH système a changé depuis le démarrage, quitte puis relance Akasia.
+- PowerShell conserve la politique d’exécution définie par le système. En cas de restriction des scripts, utilise un autre shell compatible avec l’installation de ton CLI.
+
+## Agents CLI
+
+OpenCode (`opencode`), Codex (`codex`), Claude Code (`claude`), Gemini CLI (`gemini`), GitHub Copilot CLI (`copilot`) et Aider (`aider`) sont proposés. Installe et configure tes CLI séparément, avec leur mécanisme de connexion habituel. Akasia ne fournit ni abonnement ni clé pour eux. Le statut de détection est indicatif, car les profils du shell peuvent aussi définir des commandes. Il ne garantit pas que l’agent est authentifié ou compatible avec chaque shell.
+
+Pour un autre CLI, ouvre un shell via **+ Onglet** puis saisis la commande habituelle. Le panneau de relecture de commandes n’envoie rien dans un onglet agent. Les agents peuvent disposer de leurs propres outils et permissions ; vérifie les demandes d’accès qu’ils affichent, et utilise leurs réglages pour limiter les actions. Aucun contenu des sessions CLI n’est automatiquement importé dans l’historique des conversations API.
 
 ## Passer du chat au terminal
 

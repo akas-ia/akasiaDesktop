@@ -48,9 +48,33 @@ main.wide {
   flex-shrink: 0;
   padding-bottom: 3px;
 }
-.sessionBar button:last-child {
-  margin-left: auto;
+.sessionBar {
+  flex-wrap: wrap;
+  white-space: normal;
+  overflow: visible;
 }
+.launchGroup, .sessionActions {
+  display:flex;
+  align-items:center;
+  gap:6px;
+  min-width:0;
+}
+.launchGroup label { font-size:11px; color:#bdcadd; }
+.launchGroup select { max-width:min(40vw,235px); }
+.launchGroup button, .sessionActions button { white-space:nowrap; }
+.sessionActions { margin-left:auto; }
+.cliHint { color:#b5c3d6; }
+.chatSwitch:not([hidden]) {
+  display:flex;
+  gap:6px;
+  align-items:center;
+  height:42px;
+  border-bottom:1px solid #2a3a50;
+  font-size:13px;
+}
+.chatSwitch button { padding:7px 12px; }
+.chat-mode .workspace, .chat-mode .chat { height:calc(100vh - 114px); }
+.chat-mode .workspace { min-height:345px; }
 .workspace .accent {
   background: #83ebd9;
   color: #101727;

@@ -1,4 +1,4 @@
-# Akasia Desktop 0.3.2 alpha — Windows x64
+# Akasia Desktop 0.3.3 alpha — Windows x64
 
 Extrais tout le ZIP. Quitte les instances existantes par clic droit sur le robot, puis choisis une seule méthode.
 
@@ -20,7 +20,13 @@ Le modèle de reconnaissance vocale est inclus. Akasia ne conserve pas d’enreg
 
 ## Premier échange
 
-Ouvre Chat IA. Choisis le fournisseur, clique sur le nom du modèle, saisis son identifiant exact et clique sur Appliquer. Les noms suggérés sont modifiables selon ton compte. Entrée envoie, Maj + Entrée ajoute une ligne. Arrêter coupe la lecture et restaure le brouillon. Une requête déjà transmise peut être facturée.
+Ouvre Chat IA, puis **Conversation API**. Choisis le fournisseur, clique sur le nom du modèle, saisis son identifiant exact et clique sur Appliquer. Les noms suggérés sont modifiables selon ton compte. Entrée envoie, Maj + Entrée ajoute une ligne. Arrêter coupe la lecture et restaure le brouillon. Une requête déjà transmise peut être facturée.
+
+### Agents CLI
+
+Dans Chat IA, choisis **Agents CLI** si tu souhaites utiliser un outil déjà installé comme OpenCode, Codex, Claude Code, Gemini CLI, GitHub Copilot CLI ou Aider. Sélectionne le shell et le dossier de travail, puis l’agent. Clique sur **Lancer**. Les sessions restent accessibles depuis Terminal.
+
+Chaque CLI utilise son propre compte et ses propres autorisations. Le statut de détection n’est pas une vérification de connexion. Il peut être nécessaire de redémarrer Akasia après installation pour que le PATH soit pris en compte. Les brouillons du robot sont toujours transférés vers Conversation API sans envoi automatique. L’historique API décrit ci-dessous ne contient pas les sessions CLI. Pour les autres commandes et détails, consulte Terminal-et-projets.txt.
 
 ### Ollama
 
@@ -44,4 +50,4 @@ Sélectionne ensuite le même fournisseur dans Chat IA. Le démarrage automatiqu
 
 Un fil par couple fournisseur et modèle. Les échanges terminés sont stockés en clair dans akasia.sqlite3 dans le répertoire de données de l'application. Les 100 derniers échanges sont affichés, les huit derniers accompagnent la prochaine question. Effacer puis Confirmer supprime tout le fil local sélectionné, y compris les échanges plus anciens. Cette action ne supprime pas les copies éventuelles chez le fournisseur. Ne saisis jamais de clé ni de secret dans un message.
 
-Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.3
+Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.3.3
