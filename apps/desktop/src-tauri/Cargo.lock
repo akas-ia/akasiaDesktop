@@ -25,7 +25,7 @@ dependencies = [
 
 [[package]]
 name = "akasia-desktop"
-version = "0.3.1"
+version = "0.3.2"
 dependencies = [
  "portable-pty",
  "reqwest 0.12.28",

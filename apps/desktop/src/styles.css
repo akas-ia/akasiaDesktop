@@ -64,6 +64,26 @@ textarea:focus {
   margin-top: -4px;
   position: relative;
 }
+/* Preserve the layout so the robot never jumps as the actions appear. */
+@media (hover: hover) {
+  .capsule {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 140ms ease;
+  }
+  .robot:hover + .capsule,
+  .robot:focus-visible + .capsule,
+  .capsule:hover,
+  .capsule:focus-within {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .capsule {
+      transition: none;
+    }
+  }
+}
 .capsule button,
 .quick button {
   display: grid;

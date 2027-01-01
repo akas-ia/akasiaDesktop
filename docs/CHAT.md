@@ -1,4 +1,4 @@
-# Akasia Desktop 0.3.1 alpha — Windows x64
+# Akasia Desktop 0.3.2 alpha — Windows x64
 
 Extrais tout le ZIP. Quitte les instances existantes par clic droit sur le robot, puis choisis une seule méthode.
 
@@ -8,6 +8,8 @@ Extrais tout le ZIP. Quitte les instances existantes par clic droit sur le robot
 Le paquet de test est non signé et compilé sous Linux pour Windows x64. Ne désactive pas les protections système. Le robot apparaît en bas à droite. Un clic ouvre le panneau, un clic droit affiche le menu. Fermer le panneau garde le robot actif.
 
 ## Écrire ou dicter depuis le robot
+
+Survole le robot pour afficher les raccourcis. La capsule se masque lorsque la souris s’éloigne. Un brouillon ou une dictée déjà ouverts restent disponibles même hors survol.
 
 - Le crayon ouvre un brouillon de 4 000 caractères. Maj + Entrée ajoute une ligne.
 - L’onde sonore lance la dictée locale en français. Autorise le micro si le système le demande. Attends « À l’écoute » avant de parler, puis clique sur « Arrêter ». La capture s’arrête aussi après une minute. Relis et corrige la transcription.
