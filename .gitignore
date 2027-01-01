@@ -10,3 +10,4 @@ target/
 .idea/
 **/src-tauri/gen/
 *.tsbuildinfo
+apps/desktop/public/voice/

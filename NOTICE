@@ -3,3 +3,10 @@ Copyright 2026 AKASIA Desktop contributors.
 
 This product includes or may integrate third-party open-source software.
 See the respective projects for their licenses and notices.
+
+Offline speech recognition (Apache License 2.0)
+vosk-browser 0.0.8 by Ciaran O'Reilly, https://github.com/ccoreilly/vosk-browser
+Worker adapted by Akasia to avoid dynamic code generation and mark final results.
+Vosk by Alpha Cephei, https://github.com/alphacep/vosk-api
+vosk-model-small-fr-0.22 by Alpha Cephei, https://alphacephei.com/vosk/models
+The model is repackaged as tar.gz without changing its weights.

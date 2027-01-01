@@ -1,5 +1,6 @@
-import { useRef, useState } from "react";
-import { invoke, isTauri } from "@tauri-apps/api/core";
+import { useEffect, useRef, useState } from "react";
+import QuickInput from "./QuickInput";
+import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { RobotAvatar } from "./components/RobotAvatar";
 import Chat from "./Chat";
@@ -22,6 +23,22 @@ export default function App() {
   const [status, setStatus] = useState("");
   const origin = useRef<number[] | null>(null);
   const dragged = useRef(false);
+
+  const [draft, setDraft] = useState("");
+  const [arrival, setArrival] = useState(0);
+  function receive(text: string) {
+    setDraft((old) => [old, text].filter(Boolean).join("\n"));
+    setPage("chat");
+    setArrival((n) => n + 1);
+  }
+  useEffect(() => {
+    if (!native || floating) return;
+    const sink = new Channel<string>();
+    sink.onmessage = receive;
+    void invoke("connect_chat", { sink }).catch(() =>
+      setStatus("Saisie rapide indisponible."),
+    );
+  }, [floating]);
 
   async function action(tool: string) {
     setMenu(false);
@@ -84,6 +101,15 @@ export default function App() {
         >
           <RobotAvatar active={active} />
         </button>
+        <QuickInput
+          transfer={async (text) => {
+            if (native) await invoke("quick_draft", { text });
+            else {
+              receive(text);
+              setFloating(false);
+            }
+          }}
+        />
         {menu && (
           <nav>
             <button onClick={() => action("show_panel")}>Ouvrir Akasia</button>
@@ -161,6 +187,9 @@ export default function App() {
       </section>
       <div hidden={page !== "chat"}>
         <Chat
+          draft={draft}
+          setDraft={setDraft}
+          arrival={arrival}
           prepare={(text) => {
             suggest({ text });
             setPage("terminal");

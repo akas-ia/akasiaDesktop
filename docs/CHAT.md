@@ -1,4 +1,4 @@
-# Akasia Desktop 0.3 alpha — Windows x64
+# Akasia Desktop 0.3.1 alpha — Windows x64
 
 Extrais tout le ZIP. Quitte les instances existantes par clic droit sur le robot, puis choisis une seule méthode.
 
@@ -6,6 +6,15 @@ Extrais tout le ZIP. Quitte les instances existantes par clic droit sur le robot
 - Ou lance Portable/akasia-desktop.exe sans déplacer sa DLL. Le runtime Microsoft Edge WebView2 doit être disponible.
 
 Le paquet de test est non signé et compilé sous Linux pour Windows x64. Ne désactive pas les protections système. Le robot apparaît en bas à droite. Un clic ouvre le panneau, un clic droit affiche le menu. Fermer le panneau garde le robot actif.
+
+## Écrire ou dicter depuis le robot
+
+- Le crayon ouvre un brouillon de 4 000 caractères. Maj + Entrée ajoute une ligne.
+- L’onde sonore lance la dictée locale en français. Autorise le micro si le système le demande. Attends « À l’écoute » avant de parler, puis clique sur « Arrêter ». La capture s’arrête aussi après une minute. Relis et corrige la transcription.
+- Entrée ou « Ouvrir dans le chat » ajoute le texte au brouillon du panneau. Vérifie le fournisseur sélectionné avant d’envoyer. Le transfert ne lance aucune commande et ne contacte aucun modèle de chat.
+- Échap ou la croix coupe le micro et réduit le champ. Un point sur le crayon indique qu’il reste du texte en mémoire. Quitter Akasia supprime les brouillons non envoyés.
+
+Le modèle de reconnaissance vocale est inclus. Akasia ne conserve pas d’enregistrement audio et n’envoie pas la voix à un service distant. La première préparation du modèle peut prendre quelques secondes. Si le micro est indisponible ou refusé, la saisie au clavier reste possible.
 
 ## Premier échange
 

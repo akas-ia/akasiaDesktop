@@ -4,7 +4,81 @@ mod gateway;
 mod launcher;
 mod pty;
 mod terminal;
-use tauri::{Manager, WindowEvent};
+use std::sync::Mutex;
+use tauri::{ipc::Channel, Manager, WindowEvent};
+
+#[derive(Default)]
+struct Companion {
+    anchor: Mutex<Option<tauri::PhysicalPosition<i32>>>,
+    chat: Mutex<Option<Channel<String>>>,
+}
+
+#[tauri::command]
+fn connect_chat(
+    window: tauri::WebviewWindow,
+    state: tauri::State<Companion>,
+    sink: Channel<String>,
+) -> Result<(), String> {
+    if window.label() != "main" {
+        return Err("Panneau requis".into());
+    }
+    *state.chat.lock().map_err(|_| "Chat indisponible")? = Some(sink);
+    Ok(())
+}
+
+#[tauri::command]
+fn quick_draft(
+    window: tauri::WebviewWindow,
+    state: tauri::State<Companion>,
+    text: String,
+) -> Result<(), String> {
+    if window.label() != "robot" || text.trim().is_empty() || text.chars().count() > 4000 {
+        return Err("Message invalide".into());
+    }
+    let sink = state
+        .chat
+        .lock()
+        .map_err(|_| "Chat indisponible")?
+        .clone()
+        .ok_or("Chat en préparation")?;
+    show_panel(window.app_handle().clone())?;
+    sink.send(text).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn quick_size(
+    window: tauri::WebviewWindow,
+    state: tauri::State<Companion>,
+    expanded: bool,
+) -> Result<(), String> {
+    if window.label() != "robot" {
+        return Err("Compagnon requis".into());
+    }
+    let mut anchor = state.anchor.lock().map_err(|_| "Position indisponible")?;
+    if anchor.is_some() == expanded {
+        return Ok(());
+    }
+    let mut pos = window.outer_position().map_err(|e| e.to_string())?;
+    let scale = window.scale_factor().map_err(|e| e.to_string())?;
+    let width = if expanded { 320.0 } else { 140.0 };
+    let size = tauri::LogicalSize::new(width, 176.0);
+    let screen = window.current_monitor().ok().flatten();
+    let original = pos;
+    if expanded {
+        pos.x -= (90.0 * scale).round() as i32;
+    } else if let Some(saved) = *anchor {
+        pos = saved;
+    }
+    if let Some(screen) = screen {
+        let area = screen.work_area();
+        let limit = (area.size.width as i32 - (width * scale).round() as i32).max(0);
+        pos.x = pos.x.clamp(area.position.x, area.position.x + limit);
+    }
+    window.set_size(size).map_err(|e| e.to_string())?;
+    *anchor = expanded.then_some(original);
+    let _ = window.set_position(pos);
+    Ok(())
+}
 
 #[tauri::command]
 fn show_panel(app: tauri::AppHandle) -> Result<(), String> {
@@ -25,6 +99,7 @@ fn quit(app: tauri::AppHandle) {
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_autostart::Builder::new().build())
+        .manage(Companion::default())
         .manage(chat::Pending::default())
         .manage(pty::Sessions::default())
         .setup(|app| {
@@ -32,8 +107,8 @@ pub fn run() {
             if let Ok(Some(screen)) = robot.primary_monitor() {
                 let area = screen.work_area();
                 let scale = screen.scale_factor();
-                let x = area.position.x + (area.size.width as i32 - (190.0 * scale) as i32).max(0);
-                let y = area.position.y + (area.size.height as i32 - (218.0 * scale) as i32).max(0);
+                let x = area.position.x + (area.size.width as i32 - (166.0 * scale) as i32).max(0);
+                let y = area.position.y + (area.size.height as i32 - (210.0 * scale) as i32).max(0);
                 let _ = robot.set_position(tauri::PhysicalPosition::new(x, y));
             }
             robot.show()?;
@@ -62,6 +137,9 @@ pub fn run() {
             chat::stop,
             chat::settings,
             chat::messages,
+            connect_chat,
+            quick_size,
+            quick_draft,
             show_panel,
             quit,
             launcher::launch

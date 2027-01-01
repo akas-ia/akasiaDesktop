@@ -14,7 +14,17 @@ function preset(i: number) {
   return localStorage.getItem("model." + providers[i][0]) || providers[i][2];
 }
 
-export default function Chat({ prepare }: { prepare: (text: string) => void }) {
+export default function Chat({
+  prepare,
+  draft,
+  setDraft,
+  arrival,
+}: {
+  draft: string;
+  setDraft: React.Dispatch<React.SetStateAction<string>>;
+  arrival: number;
+  prepare: (text: string) => void;
+}) {
   const [index, select] = useState(() =>
     Math.max(
       0,
@@ -26,7 +36,7 @@ export default function Chat({ prepare }: { prepare: (text: string) => void }) {
   const [editing, edit] = useState(false);
   const [settings, setSettings] = useState<Settings>();
   const [messages, setMessages] = useState<Message[]>([]);
-  const [draft, setDraft] = useState("");
+  const input = useRef<HTMLTextAreaElement>(null);
   const [pending, setPending] = useState("");
   const [partial, setPartial] = useState("");
   const [error, setError] = useState("");
@@ -49,7 +59,6 @@ export default function Chat({ prepare }: { prepare: (text: string) => void }) {
     setMessages([]);
     setError("");
     confirm(false);
-    setDraft("");
     if (native) {
       setLoading(true);
       invoke<Message[]>("messages", { provider, model, erase: false })
@@ -71,9 +80,13 @@ export default function Chat({ prepare }: { prepare: (text: string) => void }) {
     if (box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [messages, pending, partial]);
 
+  useEffect(() => {
+    if (arrival) input.current?.focus();
+  }, [arrival]);
+
   async function send() {
     const question = draft.trim();
-    if (!question || busy || !ready || editing) return;
+    if (!question || draft.length > 16000 || busy || !ready || editing) return;
     setDraft("");
     setPending(question);
     setError("");
@@ -98,7 +111,7 @@ export default function Chat({ prepare }: { prepare: (text: string) => void }) {
       ]);
     } catch (e) {
       setError(String(e));
-      setDraft(question);
+      setDraft((old) => [question, old].filter(Boolean).join("\n"));
     } finally {
       live = false;
       setPending("");
@@ -245,6 +258,9 @@ export default function Chat({ prepare }: { prepare: (text: string) => void }) {
           : "Envoi à Ollama sur 127.0.0.1"}{" "}
         · 8 derniers échanges inclus · historique local
       </small>
+      {draft.length > 16000 && (
+        <div role="alert">Raccourcis le brouillon à 16 000 caractères.</div>
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -252,6 +268,7 @@ export default function Chat({ prepare }: { prepare: (text: string) => void }) {
         }}
       >
         <textarea
+          ref={input}
           aria-label="Message"
           rows={2}
           maxLength={16000}
@@ -281,7 +298,9 @@ export default function Chat({ prepare }: { prepare: (text: string) => void }) {
         ) : (
           <button
             key="send"
-            disabled={!draft.trim() || busy || !ready || editing}
+            disabled={
+              !draft.trim() || draft.length > 16000 || busy || !ready || editing
+            }
           >
             Envoyer ↗
           </button>
