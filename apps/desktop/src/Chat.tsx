@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 
+import { References, keyFor, type Source } from "./Documents";
 import { capture, refOf, type Note } from "./Memory";
 
 const native = isTauri();
@@ -11,18 +12,22 @@ const providers = [
   ["ollama", "Ollama", "llama3.2", ""],
 ];
 type Settings = { keys: boolean[]; auto: boolean | null };
-type Message = { role: "assistant" | "user"; content: string };
+type Message = { role: "assistant" | "user"; content: string; sources?: Source[] };
 function preset(i: number) {
   return localStorage.getItem("model." + providers[i][0]) || providers[i][2];
 }
 
 export default function Chat({
+  sources, clearSources, catalogVersion,
   note, detach, captured,
   prepare,
   draft,
   setDraft,
   arrival,
 }: {
+  sources: Source[];
+  clearSources: (sent: Source[]) => void;
+  catalogVersion: number;
   note: Note | null;
   detach: (note: Note) => void;
   captured: () => void;
@@ -148,14 +153,16 @@ export default function Chat({
         provider,
         model,
         question,
+        sources: sources.map(keyFor),
         note: note ? refOf(note) : null,
         delta,
       });
       if (note) detach(note);
+      if (sources.length) clearSources(sources);
       setMessages((rows) => [
         ...rows.slice(-198),
         { role: "user", content: question },
-        { role: "assistant", content: answer },
+        { role: "assistant", content: answer, sources },
       ]);
     } catch (e) {
       setError(String(e));
@@ -274,6 +281,9 @@ export default function Chat({
               {selection?.index === i ? "Mémoriser l’extrait" : "Mémoriser"}
             </button>
             <p data-message={i}>{m.content}</p>
+            {!!m.sources?.length && <div className="references">Extraits fournis au modèle
+              <References key={catalogVersion} sources={m.sources}/>
+            </div>}
             {m.role === "assistant" &&
               Array.from(
                 m.content.matchAll(
@@ -300,6 +310,13 @@ export default function Chat({
         )}
       </div>
       {clipStatus && <small role="status">{clipStatus}</small>}
+      {!!sources.length && <div className="sourceBundle">
+        <details>
+          <summary>{sources.length} extrait{sources.length>1?"s":""} pour le prochain envoi à {name}</summary>
+          <References sources={sources}/>
+        </details>
+        <button disabled={!!pending} onClick={()=>clearSources(sources)}>Retirer les extraits</button>
+      </div>}
       {note && <div className="attachment">
         <span title={note.title}>Note pour le prochain envoi à {name} · {note.title}</span>
         <button disabled={!!pending} onClick={() => detach(note)}>Retirer</button>

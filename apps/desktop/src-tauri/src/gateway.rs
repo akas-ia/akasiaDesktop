@@ -13,16 +13,37 @@ pub fn key(name: &str) -> Option<String> {
 }
 
 pub fn init(db: &Connection) -> rusqlite::Result<()> {
-    db.execute_batch("CREATE TABLE IF NOT EXISTS turns (id INTEGER PRIMARY KEY,provider TEXT NOT NULL, model TEXT NOT NULL, question TEXT NOT NULL, answer TEXT NOT NULL)")
+    db.execute_batch("CREATE TABLE IF NOT EXISTS turns (id INTEGER PRIMARY KEY,provider TEXT NOT NULL, model TEXT NOT NULL, question TEXT NOT NULL, answer TEXT NOT NULL);
+        CREATE TABLE IF NOT EXISTS turn_sources(turn_id INTEGER PRIMARY KEY, refs TEXT NOT NULL);
+        CREATE TRIGGER IF NOT EXISTS clear_turn_sources AFTER DELETE ON turns BEGIN
+            DELETE FROM turn_sources WHERE turn_id=old.id; END;")
 }
 
 pub fn history(db: &Connection, p: &str, m: &str, limit: i32) -> rusqlite::Result<Vec<Value>> {
-    let mut stmt=db.prepare("SELECT question,answer FROM (SELECT * FROM turns WHERE provider=? AND model=? ORDER BY id DESC LIMIT ?) ORDER BY id")?;
+    read_turns(db, p, m, limit, false)
+}
+pub fn display_history(db: &Connection, p: &str, m: &str) -> rusqlite::Result<Vec<Value>> {
+    read_turns(db, p, m, 100, true)
+}
+fn read_turns(
+    db: &Connection,
+    p: &str,
+    m: &str,
+    limit: i32,
+    display: bool,
+) -> rusqlite::Result<Vec<Value>> {
+    let mut stmt=db.prepare("SELECT question,answer,refs FROM (SELECT * FROM turns WHERE provider=? AND model=? ORDER BY id DESC LIMIT ?) t LEFT JOIN turn_sources ON turn_id=t.id ORDER BY t.id")?;
     let mut messages = vec![];
     let mut rows = stmt.query(params![p, m, limit])?;
     while let Some(row) = rows.next()? {
         messages.push(json!({"role":"user","content":row.get::<_,String>(0)?}));
-        messages.push(json!({"role":"assistant","content":row.get::<_,String>(1)?}));
+        let mut answer = json!({"role":"assistant","content":row.get::<_,String>(1)?});
+        if display {
+            if let Some(refs) = row.get::<_, Option<String>>(2)? {
+                answer["sources"] = serde_json::from_str(&refs).unwrap_or_else(|_| json!([]));
+            }
+        }
+        messages.push(answer);
     }
     Ok(messages)
 }
@@ -31,6 +52,24 @@ pub fn clear(db: &Connection, p: &str, m: &str) -> rusqlite::Result<usize> {
         "DELETE FROM turns WHERE provider=? AND model=?",
         params![p, m],
     )
+}
+pub fn save_answer(
+    db: &mut Connection,
+    p: &str,
+    m: &str,
+    q: &str,
+    a: &str,
+    refs: &str,
+) -> rusqlite::Result<()> {
+    let tx = db.transaction()?;
+    save(&tx, p, m, q, a)?;
+    if refs != "[]" {
+        tx.execute(
+            "INSERT INTO turn_sources(turn_id,refs) VALUES(?,?)",
+            params![tx.last_insert_rowid(), refs],
+        )?;
+    }
+    tx.commit()
 }
 pub fn save(db: &Connection, p: &str, m: &str, q: &str, a: &str) -> rusqlite::Result<usize> {
     db.execute(

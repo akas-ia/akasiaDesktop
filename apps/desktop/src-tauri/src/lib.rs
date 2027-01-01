@@ -1,8 +1,11 @@
 mod chat;
 mod cli;
 mod commands;
+mod documents;
+mod extract;
 mod gateway;
 mod launcher;
+mod library;
 mod memory;
 mod notes;
 mod pty;
@@ -156,6 +159,11 @@ pub fn run() {
             terminal::terminal_write,
             terminal::terminal_resize,
             terminal::project_folder,
+            library::document_import,
+            library::document_list,
+            library::document_search,
+            library::document_passage,
+            library::document_remove,
             notes::note_list,
             notes::note_get,
             notes::note_save,

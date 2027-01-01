@@ -1,4 +1,4 @@
-# Mémoire personnelle · Akasia Desktop 0.4.0
+# Mémoire personnelle · Akasia Desktop 0.5.0
 
 ## Première note
 
@@ -31,6 +31,6 @@ Une seule note peut être jointe à la fois. Joindre une autre note remplace la 
 
 Les notes sont stockées en clair dans la table notes du fichier akasia.sqlite3 du répertoire de données de l’application. Les versions installée et portable utilisant le même identifiant et le même compte système peuvent partager cette base. Avant une mise à jour, quitte Akasia et sauvegarde le dossier de données. Le chemin habituel sous Windows est %APPDATA%\com.akasia.desktop.
 
-La recherche et la capture fonctionnent hors ligne. Aucune analyse automatique des documents, synchronisation ou sélection automatique des notes. Les notes envoyées à un fournisseur cloud quittent la machine. Le chat conserve la question et la réponse localement. Une réponse peut reprendre du texte de la note et faire partie des huit échanges suivants. Supprimer la note laisse ces échanges et les éventuelles copies du fournisseur intacts. Effacer l’historique du chat conserve les notes enregistrées séparément.
+La recherche et la capture fonctionnent hors ligne. Les notes restent distinctes de l’index de l’onglet Documents. Aucune synchronisation et aucune sélection automatique des notes. Les notes envoyées à un fournisseur cloud quittent la machine. Le chat conserve la question et la réponse localement. Une réponse peut reprendre du texte de la note et faire partie des huit échanges suivants. Supprimer la note laisse ces échanges et les éventuelles copies du fournisseur intacts. Effacer l’historique du chat conserve les notes enregistrées séparément.
 
 Évite les secrets et les clés d’accès. Les limites de saisie sont de 4 000 caractères depuis le robot et 32 000 pour une note. Le modèle choisi peut avoir une limite de contexte plus basse.

@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.4.0 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.5.0 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -17,6 +17,10 @@ Ouvre **Terminal** pour travailler dans plusieurs dossiers et exécuter des comm
 ## Mémoire personnelle
 
 Ouvre **Mémoire** pour créer, épingler, rechercher et corriger des notes. Depuis le robot ou une conversation, **Mémoriser** garde le texte localement. Sélectionne un passage d’un seul message pour enregistrer un extrait. Dans Mémoire, **Joindre au chat** prépare une note pour le prochain envoi. Le stockage SQLite est en clair sur cet appareil. Consulte le [guide de la mémoire](docs/MEMOIRE.md) avant de partager une note.
+
+## Questions sur les documents
+
+Dans **Documents**, importe des PDF avec texte, des DOCX, TXT, Markdown et CSV depuis des fichiers ou un dossier. Recherche une question dans la bibliothèque locale, relis les passages proposés et clique sur **Préparer le chat**. Vérifie le destinataire puis envoie ta question. Les références dépliables sous la réponse permettent de revoir les passages fournis. Le [guide des documents](docs/DOCUMENTS.md) précise les limites de lecture, la confidentialité et la suppression de l’index.
 
 ## Développement sans Docker
 
@@ -35,6 +39,8 @@ Au premier lancement ou build, `scripts/voice.py` télécharge le [modèle fran�
 - `npm run build` produit les paquets natifs dans le dossier target/release/bundle du projet Rust.
 
 ## Validation manuelle
+
+Importer un dossier contenant un PDF de deux pages, un DOCX et un fichier illisible. Vérifier le bilan, rechercher un terme propre à la deuxième page, désélectionner les autres résultats et préparer le chat. Vérifier les références après réouverture puis retirer le document. Confirmer que le fichier original est intact et que les références obsolètes restent signalées.
 
 Créer une note depuis le robot et une depuis une sélection du chat. Quitter, relancer et rechercher la première sans accents. Épingler une note, la modifier, enregistrer puis joindre au chat. Vérifier la possibilité de retirer la note sans envoi et le détachement après réponse. Vérifier la confirmation de suppression et la conservation des notes après effacement du chat.
 

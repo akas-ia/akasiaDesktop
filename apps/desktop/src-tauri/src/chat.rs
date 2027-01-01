@@ -41,7 +41,7 @@ pub fn messages(
     if erase {
         clear(&db, &provider, &model).map_err(|_| DB_ERROR)?;
     }
-    history(&db, &provider, &model, 100).map_err(|_| DB_ERROR.into())
+    display_history(&db, &provider, &model).map_err(|_| DB_ERROR.into())
 }
 #[tauri::command]
 pub fn stop(pending: tauri::State<Pending>) {
@@ -53,6 +53,7 @@ pub fn stop(pending: tauri::State<Pending>) {
 pub async fn ask(
     window: tauri::WebviewWindow,
     note: Option<crate::memory::Reference>,
+    sources: Option<Vec<crate::documents::Key>>,
     app: AppHandle,
     pending: tauri::State<'_, Pending>,
     provider: String,
@@ -66,12 +67,14 @@ pub async fn ask(
     if question.trim().is_empty() || question.chars().count() > 16000 {
         return Err("Question vide ou trop longue.".into());
     }
-    let context = {
+    let (context, refs) = {
         let db = open(&app)?;
         let mut context = history(&db, &provider, &model, 8).map_err(|_| DB_ERROR)?;
         let outbound = crate::memory::with_note(&db, &question, note)?;
+        let (outbound, refs) =
+            crate::documents::prepare(&db, outbound, sources.as_deref().unwrap_or_default())?;
         context.push(json!({"role":"user","content":outbound}));
-        context
+        (context, refs)
     };
     let req = request(&provider, &model, context)?;
     let (tx, rx) = oneshot::channel();
@@ -89,6 +92,14 @@ pub async fn ask(
     };
     pending.0.lock().unwrap().take();
     let answer = result?;
-    save(&open(&app)?, &provider, &model, &question, &answer).map_err(|_| DB_ERROR)?;
+    save_answer(
+        &mut open(&app)?,
+        &provider,
+        &model,
+        &question,
+        &answer,
+        &refs,
+    )
+    .map_err(|_| DB_ERROR)?;
     Ok(answer)
 }

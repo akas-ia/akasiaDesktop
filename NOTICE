@@ -10,3 +10,9 @@ Worker adapted by Akasia to avoid dynamic code generation and mark final results
 Vosk by Alpha Cephei, https://github.com/alphacep/vosk-api
 vosk-model-small-fr-0.22 by Alpha Cephei, https://alphacephei.com/vosk/models
 The model is repackaged as tar.gz without changing its weights.
+
+Local document import and search
+pdf-extract 0.10.0 and lopdf 0.38.0 (MIT)
+zip 6.0.0, quick-xml 0.41.0 (MIT)
+walkdir 2.5.1 (MIT or Unlicense)
+SQLite FTS5 via rusqlite

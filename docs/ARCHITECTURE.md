@@ -40,6 +40,14 @@ The notes table lives beside turns in akasia.sqlite3. The schema is initialized 
 
 The chat accepts one optional note ID and revision. The backend verifies the revision, reads the current content, then appends that content to the outbound user message as reference data. Only the original question and the resulting answer are written to turns. Answers can quote the note and enter subsequent conversation context. CLI sessions receive no note attachments.
 
+## Document retrieval
+
+Rust opens a native picker from the main window. The webview requests a file or directory dialog and cannot supply arbitrary paths to the importer. Extraction runs on a blocking worker, with per-file size limits. TXT, Markdown and CSV use UTF-8. PDF uses pdf-extract and DOCX uses zip plus quick-xml in memory. There is no OCR or automatic folder monitoring.
+
+The documents and chunks tables are linked by a foreign key. Insert and delete triggers maintain an external-content FTS5 index. Each chunk has at most 1,250 Unicode characters and neighboring chunks can overlap by 100. PDF page boundaries are preserved. Replacing a file uses a transaction and a new document ID. A failed parse leaves the last successful import intact.
+
+Local BM25 retrieval supplies ten previews per page. The panel proposes up to three passages for review. At send time Rust resolves up to five document ID and passage number pairs, rejecting stale or duplicate references. Paths are kept local. The model receives numbered evidence as untrusted text. The turn_sources table stores source labels and references independently of model-generated citations. Only the displayed history includes that metadata. Clearing the conversation removes associated references. Deleting the index leaves source files and previous answers untouched.
+
 ## Cross-platform reality
 
 One codebase does not mean one universal binary. Native installers are built on appropriate operating-system runners. Some capabilities, window behaviors, credential stores, and packaging formats require platform-specific implementations and tests.

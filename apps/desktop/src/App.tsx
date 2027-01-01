@@ -4,6 +4,7 @@ import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { RobotAvatar } from "./components/RobotAvatar";
 import Chat from "./Chat";
+import Documents, { type Source } from "./Documents";
 import Memory, { type Note } from "./Memory";
 import Workspace from "./Workspace";
 
@@ -28,6 +29,8 @@ export default function App() {
   const dragged = useRef(false);
 
   const [draft, setDraft] = useState("");
+  const [sources, setSources] = useState<Source[]>([]);
+  const [catalogVersion, newCatalog] = useState(0);
   const [version, refreshNotes] = useState(0);
   const [note, attach] = useState<Note | null>(null);
   function notesChanged(id = 0) {
@@ -175,6 +178,7 @@ export default function App() {
           Terminal
         </button>
         <button aria-pressed={page === "memory"} onClick={() => setPage("memory")}>Mémoire</button>
+        <button aria-pressed={page === "documents"} onClick={() => setPage("documents")}>Documents</button>
         <button onClick={() => action("quit")}>
           {native ? "Quitter" : "Voir le robot"}
         </button>
@@ -210,6 +214,17 @@ export default function App() {
               : "Aperçu web · Les raccourcis sont disponibles dans l’application bureau.")}
         </footer>
       </section>
+      <div hidden={page !== "documents"}>
+        <Documents visible={page === "documents"}
+          changed={ids => {
+            newCatalog(v=>v+1);
+            setSources(prev=>prev.every(s=>ids.includes(s.doc)) ? prev : []);
+          }}
+          join={(query,refs) => {
+            setSources(refs);
+            receive(query && !draft.endsWith(query) ? query : "");
+          }} />
+      </div>
       <div hidden={page !== "memory"}>
         <Memory visible={page === "memory"} version={version} changed={notesChanged}
           attach={selected => { attach(selected); receive(""); }} />
@@ -220,6 +235,9 @@ export default function App() {
       </div>
       <div hidden={page !== "chat" || chatMode !== "api"}>
         <Chat
+          sources={sources}
+          catalogVersion={catalogVersion}
+          clearSources={sent => setSources(current => current === sent ? [] : current)}
           note={note}
           detach={selected => attach(current => current === selected ? null : current)}
           captured={() => notesChanged()}

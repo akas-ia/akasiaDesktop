@@ -1,4 +1,4 @@
-# Akasia Desktop 0.4.0 alpha — Terminal et projets
+# Akasia Desktop 0.5.0 alpha — Terminal et projets
 
 ## Ouvrir un projet
 

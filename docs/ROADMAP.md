@@ -41,9 +41,11 @@
 - [x] Attach a single reviewed note to an explicit chat request
 
 ## 0.5 — Document retrieval
-- [ ] Import user-selected files and folders
-- [ ] Local indexing and retrieval augmented generation
-- [ ] Source references and index deletion
+- [x] Import user-selected files and folders
+- [x] Local indexing and retrieval augmented generation
+- [x] Source references and index deletion
+- [x] Local lexical search (FTS5 / BM25) and explicit passage review
+- [x] Reopen supplied passages from chat history and flag obsolete references
 
 ## 0.6 — Personal organization
 - [ ] Tasks, projects and notes
