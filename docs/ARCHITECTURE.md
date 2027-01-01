@@ -51,3 +51,7 @@ Local BM25 retrieval supplies ten previews per page. The panel proposes up to th
 ## Cross-platform reality
 
 One codebase does not mean one universal binary. Native installers are built on appropriate operating-system runners. Some capabilities, window behaviors, credential stores, and packaging formats require platform-specific implementations and tests.
+
+## Projects
+
+The main window calls the typed Rust command `project_action`. SQLite stores projects, their tasks and links in the existing application database. The `project_items` view exposes notes, indexed documents and individual API exchanges. Deletion triggers remove stale links before source IDs can be reused. Deleting a project removes its tasks and links while preserving the original resources. Dates are calendar days in local time. No project data is automatically attached to model requests.

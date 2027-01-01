@@ -1,4 +1,4 @@
-# Mémoire personnelle · Akasia Desktop 0.5.0
+# Mémoire personnelle · Akasia Desktop 0.6.0
 
 ## Première note
 

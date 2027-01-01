@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.5.0 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.6.0 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -21,6 +21,10 @@ Ouvre **Mémoire** pour créer, épingler, rechercher et corriger des notes. Dep
 ## Questions sur les documents
 
 Dans **Documents**, importe des PDF avec texte, des DOCX, TXT, Markdown et CSV depuis des fichiers ou un dossier. Recherche une question dans la bibliothèque locale, relis les passages proposés et clique sur **Préparer le chat**. Vérifie le destinataire puis envoie ta question. Les références dépliables sous la réponse permettent de revoir les passages fournis. Le [guide des documents](docs/DOCUMENTS.md) précise les limites de lecture, la confidentialité et la suppression de l’index.
+
+## Projets
+
+Dans **Projets**, crée un espace, ajoute des tâches avec ou sans échéance et associe des notes, documents ou échanges du chat API. Les liens restent locaux. Consulte le [guide des projets](docs/PROJETS.md) pour gérer les sources et sauvegarder tes données.
 
 ## Développement sans Docker
 

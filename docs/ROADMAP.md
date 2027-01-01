@@ -48,8 +48,8 @@
 - [x] Reopen supplied passages from chat history and flag obsolete references
 
 ## 0.6 — Personal organization
-- [ ] Tasks, projects and notes
-- [ ] Connect related knowledge and conversations
+- [x] Projects, tasks, optional due dates, status filters and progress
+- [x] Link notes, indexed documents and individual API exchanges to multiple projects
 
 ## 0.7 — Agents and automation
 - [ ] MCP client and tool registry

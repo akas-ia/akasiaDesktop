@@ -3,6 +3,7 @@ import QuickInput from "./QuickInput";
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
 import { RobotAvatar } from "./components/RobotAvatar";
+import Projects from "./Projects";
 import Chat from "./Chat";
 import Documents, { type Source } from "./Documents";
 import Memory, { type Note } from "./Memory";
@@ -168,6 +169,7 @@ export default function App() {
         >
           Outils
         </button>
+        <button aria-pressed={page === "projects"} onClick={() => setPage("projects")}>Projets</button>
         <button aria-pressed={page === "chat"} onClick={() => setPage("chat")}>
           Chat IA
         </button>
@@ -214,6 +216,9 @@ export default function App() {
               : "Aperçu web · Les raccourcis sont disponibles dans l’application bureau.")}
         </footer>
       </section>
+      <div hidden={page !== "projects"}>
+        <Projects visible={page === "projects"} />
+      </div>
       <div hidden={page !== "documents"}>
         <Documents visible={page === "documents"}
           changed={ids => {

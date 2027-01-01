@@ -8,6 +8,7 @@ mod launcher;
 mod library;
 mod memory;
 mod notes;
+mod projects;
 mod pty;
 mod terminal;
 use std::sync::Mutex;
@@ -122,6 +123,21 @@ fn quit(app: tauri::AppHandle) {
     app.exit(0);
 }
 
+#[tauri::command]
+async fn project_action(
+    window: tauri::WebviewWindow,
+    action: projects::Action,
+) -> Result<serde_json::Value, String> {
+    if window.label() != "main" {
+        return Err("Panneau requis.".into());
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        projects::run(&chat::open(window.app_handle())?, action)
+    })
+    .await
+    .map_err(|_| "Opération interrompue.".to_string())?
+}
+
 pub fn run() {
     tauri::Builder::default()
         .plugin(tauri_plugin_autostart::Builder::new().build())
@@ -153,6 +169,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
+            project_action,
             terminal::terminal_info,
             terminal::terminal_start,
             terminal::terminal_close,
