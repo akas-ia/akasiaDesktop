@@ -72,7 +72,18 @@
 - [x] Local note similarity review and Markdown transfer
 - [x] Persistent SQLite vectors for semantic reranking, invalidation and reset
 - [x] Preferences and shortcuts to detailed settings
-- [ ] Extend the visual refresh to all legacy editors
+
+## 0.9.1 — Workspace and companion
+- [x] Responsive navigation and shared styling across eight views
+- [x] Local size, color and motion preferences with live preview and reset
+- [x] Reduced motion support and a static alternative to WebGL
+
+## 0.9.2 — Personal data
+- [ ] Backup and restore with validation
+- [ ] Encryption and privacy controls
+
+## 0.9.3 — Stabilization
+- [ ] Cross-platform regression testing and fixes
 
 ## 1.0 — Community release
 - [ ] Accessibility and localization

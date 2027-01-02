@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import "./hub.css";
+import CompanionSettings from "./CompanionSettings";
 
 type Project = { id: number; name: string; total: number; done: number };
 type Data = {
@@ -378,7 +379,7 @@ export default function Hub({ project, note, go, changed }: Props) {
                 <div className="hline">
                   <h3>À traiter</h3>
                   <button onClick={() => go("projects")}>
-                    Gérer les tâches ↗
+                    Gérer les tâches
                   </button>
                 </div>
                 {!data.tasks.length && (
@@ -419,7 +420,7 @@ export default function Hub({ project, note, go, changed }: Props) {
               <div className="hcard">
                 <div className="hline">
                   <h3>Mes projets</h3>
-                  <button onClick={() => go("projects")}>Tout voir ↗</button>
+                  <button onClick={() => go("projects")}>Tout voir</button>
                 </div>
                 {!data.projects.length && (
                   <button className="hprimary" onClick={() => go("projects")}>
@@ -499,7 +500,8 @@ export default function Hub({ project, note, go, changed }: Props) {
         </>
       )}
       {tab === 3 && (
-        <div className="hgrid">
+        <div className="hgrid settingsGrid">
+          <CompanionSettings/>
           <div className="hcard">
             <h3>Préférences</h3>
             <p>Page au lancement</p>
@@ -550,7 +552,7 @@ export default function Hub({ project, note, go, changed }: Props) {
                 ["routines", "Bilans et connecteurs"],
               ].map(([k, v]) => (
                 <button key={k} onClick={() => go(k)}>
-                  {v} ↗
+                  {v}
                 </button>
               ))}
             </div>

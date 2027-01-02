@@ -1,4 +1,4 @@
-# Projets · Akasia Desktop 0.9.0 alpha
+# Projets · Akasia Desktop 0.9.1 alpha
 
 ## Organiser son travail
 

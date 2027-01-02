@@ -1,4 +1,12 @@
-# Aujourd’hui · Akasia Desktop 0.9.0 alpha
+# Aujourd’hui · Akasia Desktop 0.9.1 alpha
+
+## Personnaliser le robot
+
+Ouvre **Aujourd’hui → Réglages → Mon compagnon**. Choisis Mini, Compact ou Grand et une couleur parmi Glacier, Lavande, Corail et Océan. Akasia conserve tes choix sur cet appareil. **Réinitialiser** rétablit Compact et Glacier et autorise les animations si le système le permet.
+
+Active **Robot immobile** pour couper les animations. Si le système demande déjà de réduire les mouvements, ce réglage reste coché. Si la 3D est indisponible, le robot s’affiche en dessin dans la couleur choisie.
+
+Survole le robot puis descends vers les boutons pour écrire ou dicter. Au clavier, utilise Tab pour atteindre les commandes. Sur un écran tactile sans survol, elles restent accessibles directement.
 
 ## Reprendre le travail
 

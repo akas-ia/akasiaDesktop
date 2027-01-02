@@ -10,6 +10,8 @@ import Documents, { type Source } from "./Documents";
 import Memory, { type Note } from "./Memory";
 import Workspace from "./Workspace";
 import Hub from "./Hub";
+import Navigation from "./Navigation";
+import {useCompanion} from "./companion";
 
 const native = isTauri();
 const tools = [
@@ -18,6 +20,7 @@ const tools = [
   ["editor", "VS Code", "</>", "Éditeur de code"],
 ];
 export default function App() {
+  const {prefs,still}=useCompanion();
   const [floating, setFloating] = useState(
     native ? getCurrentWindow().label === "robot" : location.hash === "#robot",
   );
@@ -101,7 +104,7 @@ export default function App() {
   if (floating)
     return (
       <div
-        className="pet"
+        className="pet" data-still={still}
         onContextMenu={(e) => {
           e.preventDefault();
           setMenu(!menu);
@@ -112,7 +115,7 @@ export default function App() {
         }}
       >
         <button
-          className={unread?"robot notice":"robot"}
+          className={unread?"robot notice":"robot"} style={{width:prefs.size,height:prefs.size}}
           aria-label="Ouvrir Akasia"
           title={unread?"Nouveau bilan dans Routines":"Clic pour ouvrir · Glisser pour déplacer · Clic droit pour les outils"}
           onPointerEnter={() => setActive(true)}
@@ -171,34 +174,10 @@ export default function App() {
       </div>
     );
   return (
-    <main className={(terminalVisible ? "wide " : "") + (page === "chat" ? "chat-mode" : "")}>
-      <header>
-        <button aria-pressed={page==="today"} onClick={()=>setPage("today")}>Aujourd’hui</button>
-        <button
-          aria-pressed={page === "tools"}
-          onClick={() => setPage("tools")}
-        >
-          Outils
-        </button>
-        <button aria-pressed={page === "projects"} onClick={() => setPage("projects")}>Projets</button>
-        <button aria-pressed={page === "chat"} onClick={() => setPage("chat")}>
-          Chat IA
-        </button>
-        <button
-          aria-pressed={page === "terminal"}
-          onClick={() => setPage("terminal")}
-        >
-          Terminal
-        </button>
-        <button aria-pressed={page === "memory"} onClick={() => setPage("memory")}>Mémoire</button>
-        <button aria-pressed={page === "documents"} onClick={() => setPage("documents")}>Documents</button>
-        <button aria-pressed={page==="routines"} onClick={()=>setPage("routines")}>{unread?"● ":""}Routines</button>
-        <button onClick={() => action("quit")}>
-          {native ? "Quitter" : "Voir le robot"}
-        </button>
-      </header>
+    <main data-page={page} className={(terminalVisible ? "wide " : "") + (page === "chat" ? "chat-mode" : "")}>
+      <Navigation page={page} native={native} unread={unread} go={id=>{if(id==="quit")void action(id);else setPage(id)}}/>
       {page==="today"&&<Hub changed={()=>notesChanged()} go={p=>{if(p==="chat")setChatMode("api");setPage(p)}} note={id=>{jumpNote({id});setPage("memory")}} project={(id,kind)=>{jumpProject({id,kind});setPage("projects")}}/>}
-      <section hidden={page !== "tools"}>
+      <section className="toolHome" hidden={page !== "tools"}>
         <div className="hero">
           <div>
             <small>COMPAGNON DE BUREAU</small>
@@ -210,7 +189,7 @@ export default function App() {
             onMouseEnter={() => setActive(true)}
             onMouseLeave={() => setActive(false)}
           >
-            <RobotAvatar active={active} />
+            {page==="tools"&&<RobotAvatar active={active} />}
           </div>
         </div>
         <div className="tools">

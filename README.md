@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.0 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.1 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -13,6 +13,8 @@ Survole le robot pour afficher les deux raccourcis. Ils disparaissent quand la s
 Les raccourcis permettent aussi d’ouvrir le terminal externe, VS Code et le panneau **Agents CLI** intégré. Installe les agents et VS Code séparément. Dans **Chat IA**, choisis une conversation API (OpenAI, Claude, Gemini ou Ollama) ou l’onglet Agents CLI (OpenCode, Codex, Claude Code, Gemini CLI, GitHub Copilot CLI et Aider). Les agents utilisent leurs propres comptes et configurations. Voir le [guide de configuration et de confidentialité](docs/CHAT.md).
 
 Ouvre **Terminal** pour travailler dans plusieurs dossiers et exécuter des commandes après relecture. Le shell sélectionné, CMD par défaut sous Windows, est également utilisé pour lancer un agent CLI. Le choix est mémorisé. Voir le [guide du terminal et des projets](docs/TERMINAL.md).
+
+Dans **Aujourd’hui → Réglages → Mon compagnon**, choisis la taille, la couleur et le mouvement du robot. L’aperçu reflète tes choix immédiatement.
 
 ## Aujourd’hui
 
