@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.8 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.9 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -44,7 +44,7 @@ Dans **Projets**, crée un espace, ajoute des tâches avec ou sans échéance et
 
 ## Routines
 
-Programme un bilan quotidien ou hebdomadaire des projets et des échéances. Consulte les dix derniers bilans sur ton ordinateur. Les appels manuels à n8n et aux outils MCP demandent une confirmation pour chaque action. Consulte le [guide des routines](docs/ROUTINES.md).
+Programme plusieurs bilans quotidiens ou hebdomadaires des projets et des échéances. Enregistre plusieurs connexions MCP HTTP nommées et consulte les bilans sur ton ordinateur. Les appels manuels à n8n et aux outils MCP demandent une confirmation pour chaque action. Consulte le [guide des routines](docs/ROUTINES.md).
 
 ## Mémoire du projet
 

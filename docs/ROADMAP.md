@@ -113,8 +113,14 @@
 - [x] Preserve previously saved custom model identifiers
 - [x] Refine the lowercase akasia welcome wordmark
 
-## 0.9.9+ — Refinements
-- [ ] Native user feedback and configuration improvements
+## 0.9.9 — Connection profiles and routines
+- [x] Multiple named OpenAI-compatible server profiles and connection test
+- [x] OS credential storage for API keys (native platform tests pending)
+- [x] Multiple saved MCP HTTP server profiles
+- [x] Multiple independent local report schedules and history
+- [x] Preserve previous backup import format
+- [ ] Authenticated MCP, custom routine action types and controlled chat integration
+- [ ] Plugin architecture with scoped permissions
 - [ ] Plan further refinements before release candidate
 
 ## 1.0 — Community release

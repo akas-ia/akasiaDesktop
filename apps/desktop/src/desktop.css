@@ -506,3 +506,10 @@ main[data-page] .companionSettings {
 @media (max-width: 470px) {
   main[data-page] .navigation button[aria-pressed="true"] span {display:none;}
 }
+
+.chat .bar { flex-wrap: wrap; }
+.chat .modelForm label.storeSecret {display:flex;align-items:center;gap:8px;flex-basis:100%}
+.chat .modelForm label.storeSecret input {width:auto}
+.chat .bar > button {white-space:nowrap;flex-shrink:0}
+.chat .bar > select {max-width:min(100%,260px);flex-shrink:0}
+.chat .bar .model {max-width:min(100%,240px);margin-right:0}

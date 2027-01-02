@@ -1,6 +1,6 @@
 [package]
 name = "akasia-desktop"
-version = "0.9.8"
+version = "0.9.9"
 description = "AKASIA Desktop AI companion"
 authors = ["AKASIA contributors"]
 edition = "2021"
@@ -27,3 +27,12 @@ zip = { version = "6", default-features = false, features = ["deflate"] }
 quick-xml = "0.41"
 walkdir = "2"
 ring = "0.17.14"
+
+[target.'cfg(target_os = "windows")'.dependencies]
+keyring = { version = "=3.6.3", features = ["windows-native"] }
+
+[target.'cfg(target_os = "macos")'.dependencies]
+keyring = { version = "=3.6.3", features = ["apple-native"] }
+
+[target.'cfg(target_os = "linux")'.dependencies]
+keyring = { version = "=3.6.3", features = ["sync-secret-service", "crypto-rust", "vendored"] }

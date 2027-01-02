@@ -5,7 +5,16 @@ import Recall,{Proposal,schedule} from "./Recall";
 import { References, keyFor, type Source } from "./Documents";
 import { capture, refOf, type Note } from "./Memory";
 
+import { profiles, saveProfiles, newProfileId, type Profile } from "./services/profiles";
+
 const native = isTauri();
+const profileKey = "akasia.ai.profiles";
+function initialProfiles(): Profile[] {
+  const saved = profiles(profileKey);
+  const url = localStorage.getItem("compatible.url") || "";
+  const model = localStorage.getItem("model.compatible") || "";
+  return saved.length ? saved : url && model ? [{id:"initial",name:"Serveur personnel",url,model}] : [];
+}
 const providers = [
   ["openai", "OpenAI", "gpt-4.1-mini", "AKASIA_OPENAI_KEY"],
   ["anthropic", "Claude", "claude-sonnet-4-6", "AKASIA_ANTHROPIC_KEY"],
@@ -52,8 +61,18 @@ export default function Chat({
     ),
   );
   const [provider, name, , key] = providers[index];
-  const [model, setModel] = useState(() => preset(index));
-  const [endpoint, setEndpoint] = useState(localStorage.getItem("compatible.url") || "");
+  const [servers, setServers] = useState(initialProfiles);
+  const [serverId, setServerId] = useState(() => {
+    const rows=initialProfiles();
+    return rows.find(p => p.id===localStorage.getItem("akasia.ai.active"))?.id || rows[0]?.id || "";
+  });
+  const activeServer = servers.find(p=>p.id===serverId);
+  const [model, setModel] = useState(() => index===4 ? activeServer?.model || "" : preset(index));
+  const [endpoint, setEndpoint] = useState(activeServer?.url || "");
+  const [vault, setVault] = useState("");
+  const [testing, setTesting] = useState(false);
+  const [notice, setNotice] = useState("");
+  const [newServer, setNewServer] = useState(false);
   const [token, setToken] = useState("");
   const custom = provider === "compatible";
   const [editing, edit] = useState(false);
@@ -68,7 +87,35 @@ export default function Chat({
   const box = useRef<HTMLDivElement>(null);
   const configured = !!model.trim() && (!custom || !!endpoint);
   const ready = native && configured && (custom || !key || settings?.keys[index]);
-  const busy = !!pending || loading;
+  const busy = !!pending || loading || testing;
+  useEffect(()=>{
+    let live=true;
+    setVault("");
+    if(native && provider!=="ollama" && configured)
+      invoke<boolean>("credential_action",{provider,endpoint:custom?endpoint:null,model,op:"status"})
+        .then(v=>{if(live)setVault(v?"Clé enregistrée dans le coffre système.":"Aucune clé dans le coffre système.");})
+        .catch(()=>{if(live)setVault("Coffre système indisponible.");});
+    return()=>{live=false;};
+  },[provider,endpoint,model,configured]);
+  function selectServer(id:string) {
+    const row=servers.find(p=>p.id===id);
+    setServerId(id); localStorage.setItem("akasia.ai.active",id);
+    setEndpoint(row?.url||""); setModel(row?.model||""); setToken(""); setNotice(""); setNewServer(!row); edit(!row);
+  }
+  async function checkConnection() {
+    setTesting(true);setError("");setNotice("");
+    try {setNotice(await invoke<string>("test_connection",{provider,endpoint:custom?endpoint:null,model,token:custom?token:null}));}
+    catch(e){setError(String(e));}finally{setTesting(false);}
+  }
+  function persist(rows:Profile[]) {saveProfiles(profileKey,rows);setServers(rows);}
+  async function removeProfile() {
+    if(!activeServer || !window.confirm("Supprimer ce profil ? Son historique et sa clé éventuelle restent conservés. Retire la clé séparément si nécessaire."))return;
+    const rows=servers.filter(p=>p.id!==serverId);persist(rows);
+    // Prevent recreating the migrated legacy profile on relaunch.
+    localStorage.removeItem("compatible.url");localStorage.removeItem("model.compatible");
+    const next=rows[0];setServerId(next?.id||"");localStorage.setItem("akasia.ai.active",next?.id||"");
+    setEndpoint(next?.url||"");setModel(next?.model||"");setToken("");setNotice("");edit(false);
+  }
 
   useEffect(() => {
     function track() {
@@ -221,7 +268,9 @@ export default function Chat({
           onChange={(e) => {
             const i = Number(e.target.value);
             select(i);
-            const nextModel = preset(i);
+            setToken("");setNotice("");setNewServer(false);
+            const nextModel = i===4 ? activeServer?.model || "" : preset(i);
+            if(i===4)setEndpoint(activeServer?.url||"");
             setModel(nextModel);
             if (providers[i][0] === "compatible" && (!endpoint || !nextModel.trim())) edit(true);
             localStorage.setItem("provider", providers[i][0]);
@@ -237,12 +286,18 @@ export default function Chat({
           className="model"
           disabled={busy}
           onClick={() => {
-            edit(!editing);
+            setNewServer(false);edit(!editing);
             confirm(false);
           }}
         >
           {custom ? (model ? "Configurer · " + model : "Configurer le modèle") : model} ▾
         </button>
+        {custom && <select aria-label="Profil IA" value={serverId} disabled={busy||editing} onChange={e=>selectServer(e.target.value)}>
+          <option value="">Choisir un profil</option>
+          {servers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+        </select>}
+        {custom && <button disabled={busy||editing||servers.length>=30} onClick={()=>{setNewServer(true);edit(true);}}>+ Profil</button>}
+        <button disabled={busy||editing||!ready} onClick={checkConnection}>Tester la connexion</button>
         <button disabled={busy || editing || !messages.length} onClick={erase}>
           {confirming ? "Confirmer la suppression" : "Effacer"}
         </button>
@@ -251,45 +306,65 @@ export default function Chat({
       {editing && (
         <form
           className="modelForm"
-          onSubmit={(e) => {
+          onSubmit={async (e) => {
             e.preventDefault();
-            const value = String(
-              new FormData(e.currentTarget).get("id"),
-            ).trim();
-            if (!value) { setError("Saisis l’identifiant exact du modèle."); return; }
-            if (value) {
-              if (custom) {
-                const f = new FormData(e.currentTarget);
-                const raw = String(f.get("endpoint") || "").trim();
-                try {
-                  const parsed = new URL(raw);
-                  if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) throw Error();
-                } catch { setError("URL HTTP(S) invalide, sans identifiants, paramètres ni fragment."); return; }
-                localStorage.setItem("compatible.url", raw);
-                setEndpoint(raw);
-                setToken(String(f.get("token") || ""));
-                setError("");
-              }
-              localStorage.setItem("model." + provider, value);
-              setModel(value);
-              edit(false);
+            if(testing)return;
+            const f=new FormData(e.currentTarget);
+            const value=String(f.get("id")||"").trim();
+            const secret=String(f.get("token")||"");
+            if(!value){setError("Saisis l’identifiant exact du modèle.");return;}
+            let raw=endpoint, label="";
+            if(custom){
+              raw=String(f.get("endpoint")||"").trim();label=String(f.get("label")||"").trim();
+              try{
+                const parsed=new URL(raw);
+                if(!label||!["http:","https:"].includes(parsed.protocol)||parsed.username||parsed.password||parsed.search||parsed.hash)throw Error();
+                if(secret&&parsed.protocol!=="https:"&&!["localhost","127.0.0.1","[::1]"].includes(parsed.hostname))throw Error();
+              }catch{setError("Nom et URL HTTP(S) requis, sans identifiants, paramètres ni fragment. HTTPS obligatoire avec un token distant.");return;}
             }
+            setTesting(true);setError("");setNotice("");
+            try{
+              if(secret && (!custom || f.get("store")==="on")){
+                await invoke("credential_action",{provider,endpoint:custom?raw:null,model:value,op:"save",secret});
+                setVault("Clé enregistrée dans le coffre système.");
+              }
+              if(custom){
+                const id=newServer||!activeServer?newProfileId():activeServer.id;
+                const row={id,name:label,url:raw,model:value};
+                persist([...servers.filter(p=>p.id!==id),row]);
+                setServerId(id);localStorage.setItem("akasia.ai.active",id);
+                localStorage.removeItem("compatible.url"); localStorage.removeItem("model.compatible");
+                setEndpoint(raw);setToken(f.get("store")==="on"?"":secret);
+              }else{localStorage.setItem("model."+provider,value);}
+              setModel(value);if(!custom)configure(null);
+              edit(false);setNewServer(false);
+            }catch(e){setError(String(e));}finally{setTesting(false);}
           }}
         >
-          {custom ? <>
-            <label>URL du serveur<input name="endpoint" aria-label="URL du serveur" type="url" required maxLength={2048} defaultValue={endpoint} placeholder="https://mon-serveur/v1" /></label>
-            <label>Identifiant du modèle<input name="id" aria-label="Identifiant du modèle" required maxLength={160} defaultValue={model} placeholder="Identifiant exact du modèle" autoFocus /></label>
-            <label>Token API (facultatif)<input name="token" aria-label="Token API" type="password" autoComplete="off" maxLength={4096} defaultValue={token} /></label>
-            <small>Le token reste en mémoire pour cette session. HTTPS requis avec un token distant.</small>
-          </> : (
-            <input name="id" aria-label="Identifiant du modèle" required maxLength={160} defaultValue={model} autoFocus />
-          )}
-          <button>Appliquer</button>
-          <button type="button" onClick={() => edit(false)}>
+          {custom && <>
+            <label>Nom du profil<input name="label" aria-label="Nom du profil" required maxLength={80} defaultValue={newServer?"":activeServer?.name||"Serveur personnel"} /></label>
+            <label>URL du serveur<input name="endpoint" aria-label="URL du serveur" type="url" required maxLength={2048} defaultValue={newServer?"":endpoint} placeholder="https://mon-serveur/v1" /></label>
+          </>}
+          <label>Identifiant du modèle<input name="id" aria-label="Identifiant du modèle" required maxLength={160} defaultValue={custom&&newServer?"":model} placeholder="Identifiant exact du modèle" autoFocus /></label>
+          {(custom||key)&&<>
+            <label>{custom?"Token API (facultatif)":"Clé API"}<input name="token" aria-label="Token API" type="password" autoComplete="new-password" maxLength={4096} placeholder="Laisser vide pour conserver la clé du coffre" /></label>
+            {custom&&<label className="storeSecret"><input type="checkbox" name="store" defaultChecked/> Enregistrer dans le coffre système</label>}
+            <small>{newServer?"":vault} {custom?"HTTPS requis avec un token distant. Les profils ayant la même URL et le même modèle partagent leur historique et leur clé.":"La clé du coffre est prioritaire sur la variable d’environnement."}</small>
+            {!newServer&&configured&&<button type="button" disabled={testing} onClick={async()=>{
+              if(!window.confirm("Retirer la clé enregistrée dans le coffre système pour cette configuration ?"))return;
+              setTesting(true);try{await invoke("credential_action",{provider,endpoint:custom?endpoint:null,model,op:"delete"});setToken("");setVault("Aucune clé dans le coffre système.");configure(null);}catch(e){setError(String(e));}finally{setTesting(false);}
+            }}>Retirer la clé</button>}
+          </>}
+          {custom&&!newServer&&activeServer&&<button type="button" disabled={testing} onClick={removeProfile}>Supprimer le profil</button>}
+          <button disabled={testing}>Appliquer</button>
+          <button type="button" disabled={testing} onClick={() => edit(false)}>
             Annuler
           </button>
         </form>
       )}
+      {vault==="Coffre système indisponible."&&!editing&&<small>{vault} Configure un token temporaire si nécessaire.</small>}
+      {notice&&<p role="status">{notice}</p>}
+      {testing&&<p role="status">Opération en cours…</p>}
       <div ref={box} className="messages">
         {!messages.length && !pending && (
           <div className="intro">
@@ -298,10 +373,10 @@ export default function Chat({
             <p>
               {!native
                 ? "Lance Akasia Desktop pour utiliser le chat."
-                : custom ? (configured ? "Serveur configuré. Envoie un message pour tester la connexion." : "Indique l’URL du serveur et l’identifiant exact du modèle pour commencer.") : key
+                : custom ? (configured ? "Serveur configuré. Teste la connexion ou envoie un message." : "Indique l’URL du serveur et l’identifiant exact du modèle pour commencer.") : key
                   ? ready
                     ? "Clé détectée. Envoie une question pour tester ce modèle."
-                    : "Définis " +
+                    : "Configure une clé dans le coffre ou définis " +
                       key +
                       " dans ton environnement, puis quitte et relance Akasia."
                   : "Démarre Ollama sur le port 11434 et sélectionne un modèle installé sur ta machine."}

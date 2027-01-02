@@ -46,7 +46,7 @@ export default function Navigation({
           <path d="M7 23 15 8h2l8 15h-5l-4-9-4 9Z" fill="#0c2531" />
           <circle cx="16" cy="22" r="2" fill="#0c2531" />
         </svg>
-        <span>Akasia</span>
+        <span>akasia.</span>
       </div>
       {routes.map(([id, text, d]) => {
         const label = id === "quit" && !native ? "Voir le robot" : text;

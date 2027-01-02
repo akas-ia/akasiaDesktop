@@ -97,6 +97,7 @@ pub async fn ask(
         context.push(json!({"role":"user","content":outbound}));
         (context, refs)
     };
+    let token = crate::credentials::resolve(&provider, endpoint.as_deref(), &model, token)?;
     let req = if provider == "compatible" {
         compatible_request(
             endpoint.as_deref().unwrap_or(""),

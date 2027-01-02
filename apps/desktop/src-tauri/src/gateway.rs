@@ -9,7 +9,7 @@ pub const KEYS: [&str; 3] = [
     "AKASIA_GEMINI_KEY",
 ];
 pub fn key(name: &str) -> Option<String> {
-    std::env::var(name).ok().filter(|v| !v.trim().is_empty())
+    crate::credentials::read(name).ok().flatten().or_else(|| std::env::var(name).ok().filter(|v| !v.trim().is_empty()))
 }
 
 pub fn init(db: &Connection) -> rusqlite::Result<()> {

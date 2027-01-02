@@ -1,9 +1,12 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import "./routines.css";
+import {profiles,saveProfiles,newProfileId} from "./services/profiles";
 
-type Report = { stamp: string; body: string; unread: boolean };
-type Plan = { enabled: boolean; time: string; day: number; reports: Report[] };
+type Report = { id?:number; routineId?:number; name?:string; stamp: string; body: string; unread: boolean };
+type Routine = {id:number;name:string;enabled:boolean;time:string;day:number};
+type Plan = { enabled: boolean; time: string; day: number; reports: Report[]; routines?:Routine[] };
+const mcpKey="akasia.mcp.profiles";
 type Tool = { name: string; description?: string; inputSchema: unknown };
 const days = [
   "Dimanche",
@@ -24,6 +27,11 @@ export default function Routines({
   refresh: () => void;
 }) {
   const [plan, set] = useState<Plan>();
+  const [selected, setSelected]=useState(1);
+  const [draft,setDraft]=useState<Routine>();
+  const [servers,setServers]=useState(()=>profiles(mcpKey));
+  const [serverId,setServerId]=useState("");
+  const [serverName,setServerName]=useState("");
   const [preview, show] = useState("");
   const [busy, wait] = useState(false);
   const [message, tell] = useState("");
@@ -39,7 +47,10 @@ export default function Routines({
     let active = true;
     local("state")
       .then((p) => {
-        if (active) set((prev) => (prev ? { ...prev, reports: p.reports } : p));
+        if (active) {
+          set(p);
+          setDraft(prev=>prev || p.routines?.[0] || {id:1,name:"Bilan des projets",day:p.day,time:p.time,enabled:p.enabled});
+        }
       })
       .catch((e) => tell(String(e)));
     return () => {
@@ -57,6 +68,25 @@ export default function Routines({
     } finally {
       wait(false);
     }
+  }
+  const plans=plan?.routines || (plan?[{id:1,name:"Bilan des projets",day:plan.day,time:plan.time,enabled:plan.enabled}]:[]);
+  function pick(id:number) {
+    setSelected(id);setDraft(id===0?{id:0,name:"",day:-1,time:"09:00",enabled:true}:plans.find(p=>p.id===id));show("");tell("");
+  }
+  function resetMcp() {registry([]);choose("");edit("{}");display("");tell("");}
+  function pickMcp(id:string) {
+    const row=servers.find(p=>p.id===id);
+    setServerId(id);setServerName(row?.name||"");address(row?.url||"");resetMcp();
+  }
+  function storeMcp() {
+    try {
+      const parsed=new URL(url.trim());
+      if(parsed.username||parsed.password||parsed.search||parsed.hash||!(parsed.protocol==="https:"||(parsed.protocol==="http:"&&["localhost","127.0.0.1","[::1]"].includes(parsed.hostname))))throw Error();
+      if(!serverName.trim())throw Error();
+      const id=serverId||newProfileId(),row={id,name:serverName.trim(),url:parsed.href};
+      const next=[...servers.filter(p=>p.id!==id),row];
+      saveProfiles(mcpKey,next);setServers(next);setServerId(id);address(row.url);resetMcp();tell("Serveur MCP enregistré.");
+    } catch {tell("Nom et URL HTTPS ou HTTP local requis, sans identifiants, paramètres ni fragment.");}
   }
   function external(op: string) {
     void perform(async () => {
@@ -112,6 +142,7 @@ export default function Routines({
               tell("");
               display("");
               address("");
+              setServerId("");setServerName("");
               registry([]);
               choose("");
               edit("{}");
@@ -121,87 +152,42 @@ export default function Routines({
           </button>
         ))}
       </div>
-      {tab === "Bilan" && plan && (
+      {tab === "Bilan" && plan && draft && (
         <>
           <div className="rCard">
             <div className="rRow">
-              <h3>Bilan des projets</h3>
-              <button
-                disabled={busy}
-                onClick={() =>
-                  perform(async () =>
-                    show(
-                      await invoke<string>("routine_action", {
-                        action: { op: "preview" },
-                      }),
-                    ),
-                  )
-                }
-              >
-                Voir le bilan
-              </button>
+              <h3>Mes routines</h3>
+              <button disabled={busy||plans.length>=50} onClick={()=>pick(0)}>+ Routine</button>
             </div>
-            <p>
-              Progression, retards, échéances du jour et documents indexés
-              depuis 7 jours.
-            </p>
             <div className="rRow">
-              <label>
-                <input
-                  type="checkbox"
-                  checked={plan.enabled}
-                  disabled={busy}
-                  onChange={(e) => set({ ...plan, enabled: e.target.checked })}
-                />{" "}
-                Activer
-              </label>
-              <select
-                aria-label="Fréquence"
-                disabled={busy}
-                value={plan.day}
-                onChange={(e) => set({ ...plan, day: Number(e.target.value) })}
-              >
-                <option value={-1}>Tous les jours</option>
-                {days.map((d, i) => (
-                  <option value={i} key={d}>
-                    {d}
-                  </option>
-                ))}
+              <select aria-label="Routine" disabled={busy} value={selected} onChange={e=>pick(Number(e.target.value))}>
+                {plans.map(p=><option key={p.id} value={p.id}>{p.name} · {p.enabled?"Active":"Inactive"}</option>)}
+                {selected===0&&<option value={0}>Nouvelle routine</option>}
               </select>
-              <input
-                aria-label="Heure locale"
-                disabled={busy}
-                type="time"
-                value={plan.time}
-                onChange={(e) => set({ ...plan, time: e.target.value })}
-              />
-              <button
-                className="primary"
-                disabled={busy || !plan.time}
-                onClick={() =>
-                  perform(async () => {
-                    set(
-                      await local("schedule", {
-                        day: plan.day,
-                        time: plan.time,
-                        enabled: plan.enabled,
-                      }),
-                    );
-                    tell(
-                      plan.enabled
-                        ? "Planification enregistrée."
-                        : "Planification désactivée.",
-                    );
-                  })
-                }
-              >
-                Enregistrer
-              </button>
+              {draft.id!==1 && <input aria-label="Nom de routine" placeholder="Nom de la routine" value={draft.name} maxLength={80} disabled={busy} onChange={e=>setDraft({...draft,name:e.target.value})}/>}
             </div>
-            <p>
-              Heure locale · Le robot doit rester lancé. Un point apparaît
-              lorsqu’un bilan est prêt.
-            </p>
+            <p>Bilan local : progression, retards, échéances du jour et documents indexés depuis 7 jours.</p>
+            <div className="rRow">
+              <label><input type="checkbox" checked={draft.enabled} disabled={busy} onChange={e=>setDraft({...draft,enabled:e.target.checked})}/> Activer</label>
+              <select aria-label="Fréquence" disabled={busy} value={draft.day} onChange={e=>setDraft({...draft,day:Number(e.target.value)})}>
+                <option value={-1}>Tous les jours</option>
+                {days.map((d,i)=><option value={i} key={d}>{d}</option>)}
+              </select>
+              <input aria-label="Heure locale" disabled={busy} type="time" value={draft.time} onChange={e=>setDraft({...draft,time:e.target.value})}/>
+              <button className="primary" disabled={busy||!draft.time||!draft.name.trim()} onClick={()=>perform(async()=>{
+                const next=await local(draft.id===0?"create":"update",draft);
+                set(next);
+                const row=draft.id===0?next.routines?.at(-1):next.routines?.find(p=>p.id===draft.id);
+                if(row){setDraft(row);setSelected(row.id);}
+                tell("Routine enregistrée.");refresh();
+              })}>Enregistrer</button>
+            </div>
+            <div className="rRow">
+              <button disabled={busy} onClick={()=>perform(async()=>show(await invoke<string>("routine_action",{action:{op:"preview"}})))}>Voir le bilan</button>
+              <button disabled={busy||draft.id===0} onClick={()=>perform(async()=>{set(await local("run_now",{id:draft.id}));refresh();tell("Bilan enregistré.");})}>Exécuter maintenant</button>
+              {draft.id>1&&<button disabled={busy} onClick={()=>{if(window.confirm("Supprimer cette routine ? Les bilans déjà générés seront conservés."))void perform(async()=>{const next=await local("delete",{id:draft.id});set(next);setSelected(1);setDraft(next.routines?.[0]);refresh();tell("Routine supprimée.");});}}>Supprimer</button>}
+            </div>
+            <p>Heure locale · Le robot doit rester lancé. Chaque routine s’exécute indépendamment et génère un bilan local, sans action externe.</p>
           </div>
           {preview && (
             <div className="rCard">
@@ -256,14 +242,14 @@ export default function Routines({
             )}
           </div>
           <p>
-            Les 10 derniers bilans restent en clair, même après suppression des
+            Les 10 derniers bilans initiaux et 100 bilans supplémentaires restent en clair, même après suppression des
             éléments cités.
           </p>
           {plan.reports.map((r) => (
-            <details key={r.stamp}>
+            <details key={(r.routineId||1)+":"+(r.id||r.stamp)}>
               <summary>
                 {r.unread ? "● Nouveau · " : ""}
-                {r.stamp}
+                {r.name||"Bilan des projets"} · {r.stamp}
               </summary>
               <pre>{r.body}</pre>
             </details>
@@ -279,9 +265,22 @@ export default function Routines({
           </h3>
           <p>
             Vérifie la destination et les données avant de confirmer. Une action
-            peut modifier un service externe. Les adresses ne sont pas
-            enregistrées.
+            peut modifier un service externe. Les profils MCP sont enregistrés localement, sans secret. Les adresses n8n ne sont pas enregistrées.
           </p>
+          {tab==="MCP"&&<>
+            <div className="rRow">
+              <select aria-label="Serveur MCP" value={serverId} disabled={busy} onChange={e=>pickMcp(e.target.value)}>
+                <option value="">Nouveau serveur / connexion ponctuelle</option>
+                {servers.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}
+              </select>
+              <button disabled={busy} onClick={()=>pickMcp("")}>+ Serveur</button>
+            </div>
+            <div className="rRow">
+              <input aria-label="Nom du serveur MCP" maxLength={80} value={serverName} placeholder="Nom du serveur" disabled={busy} onChange={e=>setServerName(e.target.value)}/>
+              <button disabled={busy||!url||!serverName.trim()||(!serverId&&servers.length>=30)} onClick={storeMcp}>Enregistrer le serveur</button>
+              {serverId&&<button disabled={busy} onClick={()=>{if(window.confirm("Supprimer ce profil MCP ?")){const rows=servers.filter(p=>p.id!==serverId);saveProfiles(mcpKey,rows);setServers(rows);pickMcp("");}}}>Supprimer</button>}
+            </div>
+          </>}
           <div className="rRow">
             <input
               aria-label="Adresse"
@@ -293,10 +292,7 @@ export default function Routines({
               value={url}
               onChange={(e) => {
                 address(e.target.value);
-                registry([]);
-                choose("");
-                display("");
-                tell("");
+                resetMcp();
               }}
             />
             {tab === "MCP" && (
