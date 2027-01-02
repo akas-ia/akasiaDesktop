@@ -1,5 +1,6 @@
 import { Component, lazy, Suspense, type ReactNode } from "react";
 import { useCompanion } from "../companion";
+import { useFaceAnimation } from "./faceAnimation";
 
 const Robot3D = lazy(() => import("./Robot3D"));
 let supported: boolean | undefined;
@@ -21,16 +22,18 @@ class AvatarBoundary extends Component<{ children: ReactNode; fallback: ReactNod
 }
 
 export function RobotAvatar({ active = false }: { active?: boolean }) {
-  const fallback = <Drawing active={active} />;
+  const { still } = useCompanion();
+  const face = useFaceAnimation(still);
+  const fallback = <Drawing active={active} face={face} />;
   if (!hasWebGL()) return fallback;
   return (
     <AvatarBoundary fallback={fallback}>
-      <Suspense fallback={fallback}><Robot3D active={active} /></Suspense>
+      <Suspense fallback={fallback}><Robot3D active={active} face={face} /></Suspense>
     </AvatarBoundary>
   );
 }
 
-function Drawing({ active }: { active: boolean }) {
+function Drawing({ active, face }: { active: boolean; face: string | null }) {
   const { colors, still } = useCompanion();
   return (
     <svg
@@ -74,6 +77,7 @@ function Drawing({ active }: { active: boolean }) {
         />
         <rect x="22" y="27" width="80" height="42" rx="16" fill="#0b1830" />
       </g>
+      {face === null ? <>
       <path
         d="M45 42v9M79 42v9"
         stroke={colors.light}
@@ -87,6 +91,10 @@ function Drawing({ active }: { active: boolean }) {
         strokeWidth="3"
         strokeLinecap="round"
       />
+      </> : (
+        <text x="27" y="52" fontFamily="monospace" fontSize="14.3"
+          fontWeight="bold" fill={colors.light} data-screen="terminal">{face}</text>
+      )}
       <circle
         cx="62"
         cy="93"

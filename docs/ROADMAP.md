@@ -104,7 +104,11 @@
 - [x] Restore independent shell and agent launch actions
 - [x] Keep duplicate CLI shortcuts out of Chat IA and preserve separate Settings
 
-## 0.9.7+ — Refinements
+## 0.9.7 — Companion screen
+- [x] Alternate the smiling face and miniature terminal typing akasia
+- [x] Preserve companion size, palette, hover shortcuts and reduced motion
+
+## 0.9.8+ — Refinements
 - [ ] Native user feedback and configuration improvements
 - [ ] Plan further refinements before release candidate
 

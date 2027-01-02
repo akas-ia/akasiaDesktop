@@ -45,7 +45,7 @@ dependencies = [
 
 [[package]]
 name = "akasia-desktop"
-version = "0.9.6"
+version = "0.9.7"
 dependencies = [
  "pdf-extract",
  "portable-pty",

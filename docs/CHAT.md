@@ -1,4 +1,4 @@
-# Akasia Desktop 0.9.6 alpha — Windows x64
+# Akasia Desktop 0.9.7 alpha — Windows x64
 
 Consulte Sauvegarde.txt avant de restaurer tes données.
 
@@ -78,4 +78,4 @@ Le guide Routines.txt explique comment programmer un bilan local et tester les c
 
 Le guide Contexte.txt explique comment interroger un projet, choisir les sources et préparer un bilan en français.
 
-Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.9.6
+Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.9.7

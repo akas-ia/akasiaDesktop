@@ -1,4 +1,4 @@
-# Routines · Akasia Desktop 0.9.6 alpha
+# Routines · Akasia Desktop 0.9.7 alpha
 
 ## Ton bilan du lundi
 

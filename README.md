@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.6 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.7 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -16,7 +16,7 @@ Survole le robot pour afficher les deux raccourcis. Ils disparaissent quand la s
 
 Ouvre **Terminal** pour travailler dans plusieurs dossiers et exécuter des commandes après relecture. Le shell sélectionné, CMD par défaut sous Windows, est également utilisé pour lancer un agent CLI. Le choix est mémorisé. Voir le [guide du terminal et des projets](docs/TERMINAL.md).
 
-Dans **Réglages → Mon compagnon**, choisis la taille, la couleur et le mouvement du robot. L’aperçu reflète tes choix immédiatement.
+Dans **Réglages → Mon compagnon**, choisis la taille, la couleur et le mouvement du robot. L’aperçu reflète tes choix immédiatement. Le visage alterne entre le sourire et un mini-terminal qui écrit `akasia` lettre par lettre, avec curseur clignotant. Le mode Robot immobile conserve le sourire.
 
 ## Serveurs privés et abonnements
 
