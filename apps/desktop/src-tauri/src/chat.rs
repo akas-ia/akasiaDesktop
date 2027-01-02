@@ -52,6 +52,7 @@ pub fn stop(pending: tauri::State<Pending>) {
 #[tauri::command]
 pub async fn ask(
     window: tauri::WebviewWindow,
+    selection: Option<crate::recall::Selection>,
     note: Option<crate::memory::Reference>,
     sources: Option<Vec<crate::documents::Key>>,
     app: AppHandle,
@@ -67,7 +68,14 @@ pub async fn ask(
     if question.trim().is_empty() || question.chars().count() > 16000 {
         return Err("Question vide ou trop longue.".into());
     }
-    let (context, refs) = {
+    let isolated = selection.is_some();
+    let (context, refs) = if let Some(selected) = selection {
+        let prompt = crate::recall::prepare(&open(&app)?, selected, &question)?;
+        (
+            vec![json!({"role":"user","content":prompt})],
+            String::from("[]"),
+        )
+    } else {
         let db = open(&app)?;
         let mut context = history(&db, &provider, &model, 8).map_err(|_| DB_ERROR)?;
         let outbound = crate::memory::with_note(&db, &question, note)?;
@@ -92,6 +100,9 @@ pub async fn ask(
     };
     pending.0.lock().unwrap().take();
     let answer = result?;
+    if isolated {
+        return Ok(answer);
+    }
     save_answer(
         &mut open(&app)?,
         &provider,

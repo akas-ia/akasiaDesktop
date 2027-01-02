@@ -57,7 +57,14 @@
 - [x] MCP HTTP tool discovery and invocation with per-operation approval
 - [ ] Multiple user-defined workflows and native notifications
 - [ ] Authenticated connectors, persistent tool registry and granular scopes
-- [ ] Natural-language routine creation with preview and validation
+
+## 0.8 — Project context
+- [x] Project-scoped keyword retrieval and optional Ollama embedding reranking
+- [x] Explicit source review, stale selection checks and isolated temporary answers
+- [x] Project name suggestion from a draft and next task suggestion
+- [x] French scheduling patterns with confirmation for the global report
+- [ ] Persistent semantic index for large projects
+- [ ] General natural-language workflow creation
 
 ## 1.0 — Community release
 - [ ] Accessibility and localization

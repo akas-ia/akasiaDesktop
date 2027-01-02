@@ -59,3 +59,9 @@ The main window calls the typed Rust command `project_action`. SQLite stores pro
 ## Routines
 
 A native thread checks the local clock every 30 seconds. An immediate SQLite transaction claims the calendar date, generates the report and trims the history atomically. Both windows can read the unread flag. Only the main window can read reports, configure the schedule or request an external action. A native confirmation precedes each webhook or MCP operation. The scheduler has no connector path. MCP initializes a fresh session per operation and forwards the negotiated session ID within that operation. No automatic retries or redirects are performed.
+
+## Project recall
+
+A main-window command reads a bounded snapshot of the selected project and its links in one SQLite transaction. Ranking uses lexical overlap with interleaved categories on ties. Optional cosine reranking calls the loopback Ollama embedding endpoint with proxies and redirects disabled. The database transaction ends before that request. No embedding cache is written.
+
+The chat command re-reads the project and checks each selected key, title and excerpt against a fresh snapshot. A project question uses a single outbound message and skips the shared history and persistence paths. The original conversation draft stays separate. French scheduling patterns use the existing local routine command only after confirmation.

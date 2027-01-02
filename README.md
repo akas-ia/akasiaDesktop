@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.7.0 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.8.0 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -29,6 +29,10 @@ Dans **Projets**, crée un espace, ajoute des tâches avec ou sans échéance et
 ## Routines
 
 Programme un bilan quotidien ou hebdomadaire des projets et des échéances. Consulte les dix derniers bilans sur ton ordinateur. Les appels manuels à n8n et aux outils MCP demandent une confirmation pour chaque action. Consulte le [guide des routines](docs/ROUTINES.md).
+
+## Mémoire du projet
+
+Sélectionne **Projets → Interroger** pour examiner les tâches et les sources associées. Tu peux aussi utiliser le bouton **Projet** du chat. La recherche par mots-clés est locale et le classement sémantique facultatif utilise Ollama. Lis le [guide du contexte](docs/CONTEXTE.md) pour les limites de recherche et les règles de transmission.
 
 ## Développement sans Docker
 

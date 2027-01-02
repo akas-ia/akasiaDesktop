@@ -33,6 +33,7 @@ export default function App() {
   const origin = useRef<number[] | null>(null);
   const dragged = useRef(false);
 
+  const [scope,openScope]=useState<{id:number}|null>(null);
   const [draft, setDraft] = useState("");
   const [sources, setSources] = useState<Source[]>([]);
   const [catalogVersion, newCatalog] = useState(0);
@@ -223,7 +224,7 @@ export default function App() {
       </section>
       {page==="routines"&&<Routines unread={unread} refresh={refresh}/>}
       <div hidden={page !== "projects"}>
-        <Projects visible={page === "projects"} />
+        <Projects recall={id=>{openScope({id});receive("")}} visible={page === "projects"} />
       </div>
       <div hidden={page !== "documents"}>
         <Documents visible={page === "documents"}
@@ -245,7 +246,7 @@ export default function App() {
         <button aria-pressed={chatMode === "cli"} onClick={() => setChatMode("cli")}>Agents CLI</button>
       </div>
       <div hidden={page !== "chat" || chatMode !== "api"}>
-        <Chat
+        <Chat scope={scope} closeScope={()=>openScope(null)}
           sources={sources}
           catalogVersion={catalogVersion}
           clearSources={sent => setSources(current => current === sent ? [] : current)}

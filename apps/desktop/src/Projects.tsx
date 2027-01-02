@@ -15,7 +15,7 @@ function today(){
   return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 }
 
-export default function Projects({visible}:{visible:boolean}){
+export default function Projects({visible,recall}:{visible:boolean,recall:(id:number)=>void}){
   const [projects,list]=useState<Project[]>([]);
   const [id,select]=useState(0);
   const current=projects.find(p=>p.id===id);
@@ -101,6 +101,7 @@ export default function Projects({visible}:{visible:boolean}){
     finally{lock(false)}
   }
   const late=(t:Task)=>t.status!=="done"&&!!t.due&&t.due<day;
+  const priority=tasks.find(late)??tasks.find(t=>t.status!=="done"&&t.due===day)??tasks.find(t=>t.status==="doing")??tasks.find(t=>t.status==="todo"&&!t.due);
   const shown=tasks.filter(t=>filter==="all"||filter===t.status||(filter==="late"&&late(t))||(filter==="today"&&t.due===day&&t.status!=="done"));
   const save=(value:Task)=>mutate({op:"save_task",project:id,...value},()=>{edit(blank);setFilter("all")});
   if(!native)return <p>Les projets sont disponibles dans Akasia Desktop.</p>;
@@ -125,6 +126,7 @@ export default function Projects({visible}:{visible:boolean}){
         <button type="button" disabled={busy} onClick={()=>{setMode("");warn("")}}>Annuler</button>
       </form>:current?<div className="organizeRow">
         <h2>{current.name}</h2>
+        <button className="go" disabled={busy} onClick={()=>recall(id)}>Interroger</button>
         <button disabled={busy} onClick={()=>{rename(current.name);setMode("rename")}}>Renommer</button>
         <button disabled={busy} className="danger" onClick={()=>setMode("delete")}>Supprimer</button>
       </div>:<p>Crée ton premier projet pour réunir tâches, notes, documents et échanges.</p>}
@@ -148,6 +150,7 @@ export default function Projects({visible}:{visible:boolean}){
             </select>
             <small>{tasks.filter(late).length} en retard</small>
           </div>
+          {priority&&filter==="all"&&!task.id&&<button className="nextTask" title={priority.title} onClick={()=>edit(priority)}>{late(priority)?"Retard à traiter":priority.due===day?"Pour aujourd’hui":priority.status==="doing"?"À reprendre":"À planifier"} · {priority.title}</button>}
           <div className="organizeItems">
             {!shown.length&&!loading&&<p>{tasks.length?"Aucune tâche pour ce filtre.":"Ajoute une tâche, avec ou sans échéance."}</p>}
             {shown.map(t=><article key={t.id}>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 
+import Recall,{Proposal,schedule} from "./Recall";
 import { References, keyFor, type Source } from "./Documents";
 import { capture, refOf, type Note } from "./Memory";
 
@@ -18,6 +19,7 @@ function preset(i: number) {
 }
 
 export default function Chat({
+  scope,closeScope,
   sources, clearSources, catalogVersion,
   note, detach, captured,
   prepare,
@@ -25,6 +27,7 @@ export default function Chat({
   setDraft,
   arrival,
 }: {
+  scope:{id:number}|null;closeScope:()=>void;
   sources: Source[];
   clearSources: (sent: Source[]) => void;
   catalogVersion: number;
@@ -36,6 +39,8 @@ export default function Chat({
   arrival: number;
   prepare: (text: string) => void;
 }) {
+  const [lookup,openLookup]=useState(false);
+  const [proposal,propose]=useState("");
   const [selection, setSelection] = useState<{ index: number; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
   const [clipStatus, setClipStatus] = useState("");
@@ -137,6 +142,7 @@ export default function Chat({
 
   async function send() {
     const question = draft.trim();
+    if(schedule(question)){propose(question);return;}
     if (!question || draft.length > 16000 || busy || !ready || editing) return;
     setDraft("");
     setPending(question);
@@ -193,6 +199,8 @@ export default function Chat({
   }
   return (
     <section className="chat">
+      {(scope||lookup)&&<Recall initial={scope?.id||0} query={scope?"":draft} provider={provider} model={model} name={name} ready={!!ready&&!busy&&!editing} close={()=>{closeScope();openLookup(false)}}/>}
+      {proposal&&<Proposal text={proposal} close={()=>propose("")}/>}
       <div className="bar">
         <select
           aria-label="Fournisseur"
@@ -361,6 +369,7 @@ export default function Chat({
             }
           }}
         />
+        {schedule(draft)?<button type="button" className="projectAsk schedulePlan" disabled={busy} onClick={()=>propose(draft)}>Préparer le bilan</button>:<button type="button" className="projectAsk" disabled={busy||editing} onClick={()=>openLookup(true)}>Projet</button>}
         {pending ? (
           <button
             type="button"
@@ -373,7 +382,7 @@ export default function Chat({
           <button
             key="send"
             disabled={
-              !draft.trim() || draft.length > 16000 || busy || !ready || editing
+              !!schedule(draft) || !draft.trim() || draft.length > 16000 || busy || !ready || editing
             }
           >
             Envoyer ↗

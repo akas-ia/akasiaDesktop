@@ -1,4 +1,4 @@
-# Akasia Desktop 0.7.0 alpha — Windows x64
+# Akasia Desktop 0.8.0 alpha — Windows x64
 
 Extrais tout le ZIP. Quitte les instances existantes par clic droit sur le robot, puis choisis une seule méthode.
 
@@ -62,4 +62,6 @@ Le guide Projets.txt explique comment organiser tes tâches et associer des note
 
 Le guide Routines.txt explique comment programmer un bilan local et tester les connecteurs MCP et n8n.
 
-Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.7.0
+Le guide Contexte.txt explique comment interroger un projet, choisir les sources et préparer un bilan en français.
+
+Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.8.0

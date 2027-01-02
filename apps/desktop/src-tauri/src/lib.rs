@@ -12,6 +12,7 @@ mod memory;
 mod notes;
 mod projects;
 mod pty;
+mod recall;
 mod routines;
 mod terminal;
 use std::sync::Mutex;
@@ -174,6 +175,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             commands::app_info,
             project_action,
+            project_recall,
             automation::routine_action,
             automation::unread,
             automation::external_action,
@@ -207,4 +209,24 @@ pub fn run() {
         ])
         .run(tauri::generate_context!())
         .expect("Akasia ne peut pas démarrer");
+}
+
+#[tauri::command]
+async fn project_recall(
+    window: tauri::WebviewWindow,
+    project: i64,
+    query: String,
+    semantic: bool,
+) -> Result<serde_json::Value, String> {
+    if window.label() != "main" {
+        return Err("Panneau requis.".into());
+    }
+    let data = tauri::async_runtime::spawn_blocking(move || {
+        recall::candidates(&chat::open(window.app_handle())?, project)
+    })
+    .await
+    .map_err(|_| "Lecture interrompue.")??;
+    Ok(serde_json::json!(
+        recall::search(data, query, semantic).await?
+    ))
 }
