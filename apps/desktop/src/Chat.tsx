@@ -11,6 +11,7 @@ const providers = [
   ["anthropic", "Claude", "claude-sonnet-4-6", "AKASIA_ANTHROPIC_KEY"],
   ["gemini", "Gemini", "gemini-2.5-flash", "AKASIA_GEMINI_KEY"],
   ["ollama", "Ollama", "llama3.2", ""],
+  ["compatible", "Serveur compatible OpenAI", "devstral", ""],
 ];
 type Settings = { keys: boolean[]; auto: boolean | null };
 type Message = { role: "assistant" | "user"; content: string; sources?: Source[] };
@@ -52,6 +53,9 @@ export default function Chat({
   );
   const [provider, name, , key] = providers[index];
   const [model, setModel] = useState(() => preset(index));
+  const [endpoint, setEndpoint] = useState(localStorage.getItem("compatible.url") || "");
+  const [token, setToken] = useState("");
+  const custom = provider === "compatible";
   const [editing, edit] = useState(false);
   const [settings, setSettings] = useState<Settings>();
   const [messages, setMessages] = useState<Message[]>([]);
@@ -62,7 +66,7 @@ export default function Chat({
   const [confirming, confirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const ready = native && (!key || settings?.keys[index]);
+  const ready = native && (custom ? !!endpoint : (!key || settings?.keys[index]));
   const busy = !!pending || loading;
 
   useEffect(() => {
@@ -119,9 +123,9 @@ export default function Chat({
     setSelection(null);
     setError("");
     confirm(false);
-    if (native) {
+    if (native && (!custom || endpoint)) {
       setLoading(true);
-      invoke<Message[]>("messages", { provider, model, erase: false })
+      invoke<Message[]>("messages", { provider, model, erase: false, endpoint: custom ? endpoint : null })
         .then((rows) => {
           if (live) setMessages(rows);
         })
@@ -132,10 +136,11 @@ export default function Chat({
           if (live) setLoading(false);
         });
     }
+    else setLoading(false);
     return () => {
       live = false;
     };
-  }, [provider, model]);
+  }, [provider, model, endpoint]);
   useEffect(() => {
     if (box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [messages, pending, partial]);
@@ -162,6 +167,8 @@ export default function Chat({
       const answer = await invoke<string>("ask", {
         provider,
         model,
+        endpoint: custom ? endpoint : null,
+        token: custom ? token : null,
         question,
         sources: sources.map(keyFor),
         note: note ? refOf(note) : null,
@@ -191,7 +198,7 @@ export default function Chat({
     setLoading(true);
     try {
       setMessages(
-        await invoke<Message[]>("messages", { provider, model, erase: true }),
+        await invoke<Message[]>("messages", { provider, model, erase: true, endpoint: custom ? endpoint : null }),
       );
       setError("");
     } catch (e) {
@@ -203,7 +210,7 @@ export default function Chat({
   }
   return (
     <section className="chat">
-      {(scope||lookup)&&<Recall initial={scope?.id||0} query={scope?"":draft} provider={provider} model={model} name={name} ready={!!ready&&!busy&&!editing} close={()=>{closeScope();openLookup(false)}}/>}
+      {(scope||lookup)&&<Recall initial={scope?.id||0} query={scope?"":draft} provider={provider} endpoint={custom ? endpoint : undefined} token={custom ? token : undefined} model={model} name={name} ready={!!ready&&!busy&&!editing} close={()=>{closeScope();openLookup(false)}}/>}
       {proposal&&<Proposal text={proposal} close={()=>propose("")}/>}
       <div className="bar">
         <select
@@ -214,6 +221,7 @@ export default function Chat({
             const i = Number(e.target.value);
             select(i);
             setModel(preset(i));
+            if (providers[i][0] === "compatible" && !endpoint) edit(true);
             localStorage.setItem("provider", providers[i][0]);
           }}
         >
@@ -231,7 +239,7 @@ export default function Chat({
             confirm(false);
           }}
         >
-          {model} ▾
+          {custom ? "Configurer · " : ""}{model} ▾
         </button>
         <button disabled={busy || editing || !messages.length} onClick={erase}>
           {confirming ? "Confirmer la suppression" : "Effacer"}
@@ -247,12 +255,29 @@ export default function Chat({
               new FormData(e.currentTarget).get("id"),
             ).trim();
             if (value) {
+              if (custom) {
+                const f = new FormData(e.currentTarget);
+                const raw = String(f.get("endpoint") || "").trim();
+                try {
+                  const parsed = new URL(raw);
+                  if (!["http:", "https:"].includes(parsed.protocol) || parsed.username || parsed.password || parsed.search || parsed.hash) throw Error();
+                } catch { setError("URL HTTP(S) invalide, sans identifiants, paramètres ni fragment."); return; }
+                localStorage.setItem("compatible.url", raw);
+                setEndpoint(raw);
+                setToken(String(f.get("token") || ""));
+                setError("");
+              }
               localStorage.setItem("model." + provider, value);
               setModel(value);
               edit(false);
             }
           }}
         >
+          {custom && <>
+            <label>URL du serveur<input name="endpoint" aria-label="URL du serveur" type="url" required maxLength={2048} defaultValue={endpoint} placeholder="https://mon-serveur/v1" /></label>
+            <label>Token API (facultatif)<input name="token" aria-label="Token API" type="password" autoComplete="off" maxLength={4096} defaultValue={token} /></label>
+            <small>Le token reste en mémoire pour cette session. HTTPS requis avec un token distant.</small>
+          </>}
           <input
             name="id"
             aria-label="Identifiant du modèle"
@@ -270,12 +295,12 @@ export default function Chat({
       <div ref={box} className="messages">
         {!messages.length && !pending && (
           <div className="intro">
-            <small>{key ? "SERVICE CLOUD" : "SERVEUR LOCAL"}</small>
+            <small>{custom ? "SERVEUR PERSONNALISÉ" : key ? "SERVICE CLOUD" : "SERVEUR LOCAL"}</small>
             <h2>{loading ? "Chargement…" : name + " · " + model}</h2>
             <p>
               {!native
                 ? "Lance Akasia Desktop pour utiliser le chat."
-                : key
+                : custom ? "Configure l’URL, le modèle et éventuellement le token, puis envoie un message." : key
                   ? ready
                     ? "Clé détectée. Envoie une question pour tester ce modèle."
                     : "Définis " +
@@ -339,7 +364,7 @@ export default function Chat({
         </div>
       )}
       <small>
-        {key
+        {custom ? "Envoi à " + (endpoint || "serveur à configurer") : key
           ? "Envoi à " + name + " · frais possibles"
           : "Envoi à Ollama sur 127.0.0.1"}{" "}
         · 8 derniers échanges inclus · historique local

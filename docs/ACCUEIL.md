@@ -1,4 +1,4 @@
-# Aujourd’hui · Akasia Desktop 0.9.3 alpha
+# Aujourd’hui · Akasia Desktop 0.9.4 alpha
 
 ## Personnaliser le robot
 

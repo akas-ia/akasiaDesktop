@@ -1,4 +1,4 @@
-# Akasia Desktop 0.9.3 alpha — Windows x64
+# Akasia Desktop 0.9.4 alpha — Windows x64
 
 Consulte Sauvegarde.txt avant de restaurer tes données.
 
@@ -58,6 +58,16 @@ Pour un essai avec la version portable, ferme Akasia puis ouvre PowerShell dans 
 
 Sélectionne ensuite le même fournisseur dans Chat IA. Le démarrage automatique, activable dans cet onglet, ne récupère pas une clé fournie uniquement au script. Un abonnement à une interface de chat ne garantit pas de crédit API.
 
+## Serveur compatible OpenAI (Devstral, vLLM, LiteLLM, LM Studio…)
+
+Dans Chat IA, sélectionne **Serveur compatible OpenAI**, puis **Configurer**. Exemple : URL `https://llm.example/v1`, modèle `devstral` (utilise précisément l’identifiant exposé par ton serveur), token Bearer facultatif. Akasia ajoute `/chat/completions` si nécessaire. Le serveur doit répondre en flux SSE selon le protocole Chat Completions. Un serveur local peut utiliser `http://127.0.0.1:8000/v1`. Utilise HTTPS si tu envoies un token à un serveur distant. L’URL et le modèle sont mémorisés localement. Le token reste en mémoire de session et doit être ressaisi après fermeture. Il n’est pas inclus dans les sauvegardes. L'historique est isolé par URL canonique et modèle. Le serveur reçoit les messages et sources sélectionnées comme les autres fournisseurs. Vérifie sa politique de conservation et sa configuration.
+
+## Abonnements ChatGPT et Claude
+
+Dans **Chat IA**, clique sur **ChatGPT (Codex)** ou **Claude (Claude Code)**. Installe le client officiel correspondant si nécessaire, sélectionne le shell et clique sur **Lancer**. Suis son processus de connexion au compte (ou utilise `codex login` ou `claude auth login` dans le terminal). Les limites et droits dépendent de ton abonnement et du client. Les échanges se font dans le terminal intégré. Ils ne sont pas automatiquement importés dans l’historique API. Le client officiel conserve ses identifiants. Akasia ne récupère pas les cookies, tokens OAuth ou sessions web.
+- [Codex avec un abonnement ChatGPT](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)
+- [Connexion Claude Code](https://code.claude.com/docs/en/quickstart)
+
 ## Historique et confidentialité
 
 Un fil par couple fournisseur et modèle. Les échanges terminés sont stockés en clair dans akasia.sqlite3 dans le répertoire de données de l'application. Les 100 derniers échanges sont affichés, les huit derniers accompagnent la prochaine question. Effacer puis Confirmer supprime tout le fil local sélectionné, y compris les échanges plus anciens. Cette action ne supprime pas les copies éventuelles chez le fournisseur. Ne saisis jamais de clé ni de secret dans un message.
@@ -68,4 +78,4 @@ Le guide Routines.txt explique comment programmer un bilan local et tester les c
 
 Le guide Contexte.txt explique comment interroger un projet, choisir les sources et préparer un bilan en français.
 
-Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.9.3
+Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.9.4

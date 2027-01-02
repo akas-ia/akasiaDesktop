@@ -42,8 +42,10 @@ pub fn messages(
     provider: String,
     model: String,
     erase: bool,
+    endpoint: Option<String>,
 ) -> Result<Vec<Value>, String> {
     panel(&window)?;
+    let provider = history_provider(&provider, endpoint.as_deref())?;
     let db = open(&app)?;
     if erase {
         clear(&db, &provider, &model).map_err(|_| DB_ERROR)?;
@@ -69,6 +71,8 @@ pub async fn ask(
     provider: String,
     model: String,
     question: String,
+    endpoint: Option<String>,
+    token: Option<String>,
     delta: Channel<String>,
 ) -> Result<String, String> {
     panel(&window)?;
@@ -76,6 +80,7 @@ pub async fn ask(
     if question.trim().is_empty() || question.chars().count() > 16000 {
         return Err("Question vide ou trop longue.".into());
     }
+    let storage_provider = history_provider(&provider, endpoint.as_deref())?;
     let isolated = selection.is_some();
     let (context, refs) = if let Some(selected) = selection {
         let prompt = crate::recall::prepare(&open(&app)?, selected, &question)?;
@@ -85,14 +90,23 @@ pub async fn ask(
         )
     } else {
         let db = open(&app)?;
-        let mut context = history(&db, &provider, &model, 8).map_err(|_| DB_ERROR)?;
+        let mut context = history(&db, &storage_provider, &model, 8).map_err(|_| DB_ERROR)?;
         let outbound = crate::memory::with_note(&db, &question, note)?;
         let (outbound, refs) =
             crate::documents::prepare(&db, outbound, sources.as_deref().unwrap_or_default())?;
         context.push(json!({"role":"user","content":outbound}));
         (context, refs)
     };
-    let req = request(&provider, &model, context)?;
+    let req = if provider == "compatible" {
+        compatible_request(
+            endpoint.as_deref().unwrap_or(""),
+            &model,
+            token.as_deref(),
+            context,
+        )?
+    } else {
+        request(&provider, &model, context)?
+    };
     let (tx, rx) = oneshot::channel();
     {
         let mut current = pending.0.lock().unwrap();
@@ -113,7 +127,7 @@ pub async fn ask(
     }
     save_answer(
         &mut open(&app)?,
-        &provider,
+        &storage_provider,
         &model,
         &question,
         &answer,

@@ -20,23 +20,23 @@ fn shell_specs(os: &str) -> &'static [Spec] {
     match os {
         "windows" => &[
             ("cmd", "CMD"),
-            ("bash", "Bash (Git / MSYS / Cygwin)"),
-            ("powershell", "Windows PowerShell"),
-            ("pwsh", "PowerShell 7"),
+            ("bash", "Bash"),
+            ("powershell", "PowerShell"),
+            ("pwsh", "PowerShell (pwsh)"),
         ],
         "macos" => &[
             ("zsh", "Zsh"),
             ("bash", "Bash"),
             ("fish", "Fish"),
             ("sh", "Sh"),
-            ("pwsh", "PowerShell 7"),
+            ("pwsh", "PowerShell (pwsh)"),
         ],
         _ => &[
             ("bash", "Bash"),
             ("zsh", "Zsh"),
             ("fish", "Fish"),
             ("sh", "Sh"),
-            ("pwsh", "PowerShell 7"),
+            ("pwsh", "PowerShell (pwsh)"),
         ],
     }
 }
@@ -63,7 +63,7 @@ fn append_paths(paths: &mut Vec<PathBuf>, more: impl IntoIterator<Item = PathBuf
     }
 }
 
-fn search_paths() -> Vec<PathBuf> {
+pub(crate) fn search_paths() -> Vec<PathBuf> {
     let mut paths: Vec<_> = env::var_os("PATH")
         .map(|p| env::split_paths(&p).filter(|p| p.is_absolute()).collect())
         .unwrap_or_default();
@@ -109,7 +109,7 @@ fn search_paths() -> Vec<PathBuf> {
     paths
 }
 
-fn executable(path: &Path) -> bool {
+pub(crate) fn executable(path: &Path) -> bool {
     let Ok(meta) = path.metadata() else {
         return false;
     };

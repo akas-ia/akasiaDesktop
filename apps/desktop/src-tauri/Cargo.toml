@@ -1,6 +1,6 @@
 [package]
 name = "akasia-desktop"
-version = "0.9.3"
+version = "0.9.4"
 description = "AKASIA Desktop AI companion"
 authors = ["AKASIA contributors"]
 edition = "2021"

@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.3 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.4 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -17,6 +17,10 @@ Les raccourcis permettent aussi d’ouvrir le terminal externe, VS Code et le pa
 Ouvre **Terminal** pour travailler dans plusieurs dossiers et exécuter des commandes après relecture. Le shell sélectionné, CMD par défaut sous Windows, est également utilisé pour lancer un agent CLI. Le choix est mémorisé. Voir le [guide du terminal et des projets](docs/TERMINAL.md).
 
 Dans **Aujourd’hui → Réglages → Mon compagnon**, choisis la taille, la couleur et le mouvement du robot. L’aperçu reflète tes choix immédiatement.
+
+## Serveurs privés et abonnements
+
+Chat IA accepte les serveurs compatibles OpenAI avec URL, modèle et token facultatif. Les raccourcis ChatGPT (Codex) et Claude (Claude Code) utilisent les clients officiels et leurs comptes. Le choix du terminal externe dépend des applications détectées. Voir les [guides Chat](docs/CHAT.md) et [Terminal](docs/TERMINAL.md).
 
 ## Aujourd’hui
 

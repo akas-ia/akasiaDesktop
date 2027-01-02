@@ -32,6 +32,7 @@ struct Companion {
 enum PanelAction {
     Draft { text: String },
     Agents,
+    TerminalPicker,
     NotesChanged,
 }
 #[tauri::command]
@@ -77,6 +78,18 @@ fn show_agents(app: tauri::AppHandle, state: tauri::State<Companion>) -> Result<
         .ok_or("Panneau en préparation")?;
     show_panel(app)?;
     sink.send(PanelAction::Agents).map_err(|e| e.to_string())
+}
+
+#[tauri::command]
+fn show_terminal_picker(app: tauri::AppHandle, state: tauri::State<Companion>) -> Result<(), String> {
+    let sink = state
+        .chat
+        .lock()
+        .map_err(|_| "Panneau indisponible")?
+        .clone()
+        .ok_or("Panneau en préparation")?;
+    show_panel(app)?;
+    sink.send(PanelAction::TerminalPicker).map_err(|e| e.to_string())
 }
 
 #[tauri::command]
@@ -210,6 +223,8 @@ pub fn run() {
             show_panel,
             show_agents,
             quit,
+            show_terminal_picker,
+            launcher::external_terminals,
             launcher::launch
         ])
         .run(tauri::generate_context!())

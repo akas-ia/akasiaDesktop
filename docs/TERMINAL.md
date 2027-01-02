@@ -1,4 +1,4 @@
-# Akasia Desktop 0.9.3 alpha — Terminal et projets
+# Akasia Desktop 0.9.4 alpha — Terminal et projets
 
 ## Ouvrir un projet
 
@@ -12,7 +12,7 @@ Huit onglets au maximum. La croix d’un onglet actif demande confirmation. Ferm
 
 ## Shells
 
-- Windows x64 avec ConPTY disponible : CMD (choix initial), Bash (Git Bash, MSYS ou Cygwin selon installation), Windows PowerShell et PowerShell 7 (pwsh). WSL n’est pas encore proposé comme shell intégré.
+- Windows x64 avec ConPTY disponible : CMD (choix initial), Bash, PowerShell et PowerShell (pwsh), selon installation. WSL n’est pas encore proposé comme shell intégré.
 - Linux : Bash, Zsh, Fish, Sh, pwsh. macOS : Zsh, Bash, Fish, Sh, pwsh.
 - La liste indique les shells trouvés. Le choix est conservé sur cette machine. Chaque nouvel onglet utilise le shell choisi. Changer la sélection ne modifie pas les sessions ouvertes.
 - Akasia vérifie le PATH et plusieurs emplacements habituels. **Actualiser les installations** relance la détection. Si le PATH système a changé depuis le démarrage, quitte puis relance Akasia.
@@ -33,3 +33,5 @@ Le panneau accepte une ligne de 4 096 caractères maximum. Une ligne peut conten
 ## Journal
 
 Le journal liste les 50 derniers envois validés depuis le panneau Commande, avec heure, onglet et texte. Il n’atteste pas du succès de la commande. Il est conservé en mémoire et peut être vidé ou suspendu. Les frappes directes et la sortie des programmes sont exclues de ce journal. Le shell et les applications peuvent avoir leur propre historique. Ne colle pas de clés ou de mots de passe dans le panneau.
+
+Dans **Outils → Terminal externe** (ou le menu du robot), choisis un terminal détecté dans le PATH ou parmi les applications macOS prises en charge. La liste dépend des installations. **Terminal Akasia · intégré** ouvre le terminal de l’application. Clique sur Actualiser la détection après une installation.

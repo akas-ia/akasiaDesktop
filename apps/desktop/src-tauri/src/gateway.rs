@@ -78,6 +78,75 @@ pub fn save(db: &Connection, p: &str, m: &str, q: &str, a: &str) -> rusqlite::Re
     )
 }
 
+// A canonical endpoint is also the history boundary. No token is persisted.
+pub fn compatible_url(raw: &str) -> Result<reqwest::Url, String> {
+    let mut url = reqwest::Url::parse(raw.trim()).map_err(|_| "URL invalide.")?;
+    if !matches!(url.scheme(), "http" | "https")
+        || url.host().is_none()
+        || !url.username().is_empty()
+        || url.password().is_some()
+        || url.query().is_some()
+        || url.fragment().is_some()
+        || raw.len() > 2048
+    {
+        return Err("Indique une URL HTTP(S) sans identifiants, paramètres ni fragment.".into());
+    }
+    let path = url.path().trim_end_matches('/').to_owned();
+    if !path.ends_with("/chat/completions") {
+        url.set_path(&format!("{path}/chat/completions"));
+    } else {
+        url.set_path(&path);
+    }
+    Ok(url)
+}
+pub fn history_provider(p: &str, endpoint: Option<&str>) -> Result<String, String> {
+    if p != "compatible" {
+        if matches!(p, "openai" | "anthropic" | "gemini" | "ollama") {
+            return Ok(p.into());
+        }
+        return Err("Fournisseur inconnu.".into());
+    }
+    let url = compatible_url(endpoint.unwrap_or(""))?;
+    let hash = ring::digest::digest(&ring::digest::SHA256, url.as_str().as_bytes());
+    Ok(format!(
+        "compatible:{}",
+        hash.as_ref()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect::<String>()
+    ))
+}
+pub fn compatible_request(
+    endpoint: &str,
+    model: &str,
+    token: Option<&str>,
+    messages: Vec<Value>,
+) -> Result<RequestBuilder, String> {
+    let url = compatible_url(endpoint)?;
+    if model.trim().is_empty() || model.len() > 160 {
+        return Err("Modèle invalide.".into());
+    }
+    let token = token.filter(|t| !t.is_empty());
+    let loopback = matches!(url.host_str(), Some("localhost" | "127.0.0.1" | "[::1]"));
+    if token.is_some() && url.scheme() != "https" && !loopback {
+        return Err("Utilise HTTPS pour transmettre un token à un serveur distant.".into());
+    }
+    let mut req = Client::builder()
+        .no_proxy()
+        .redirect(reqwest::redirect::Policy::none())
+        .connect_timeout(Duration::from_secs(12))
+        .timeout(Duration::from_secs(240))
+        .build()
+        .map_err(|_| "Client HTTP indisponible")?
+        .post(url);
+    if let Some(t) = token {
+        if t.len() > 4096 || t.chars().any(|c| c.is_control()) {
+            return Err("Token invalide.".into());
+        }
+        req = req.bearer_auth(t);
+    }
+    Ok(req.json(&json!({"model":model,"messages":messages,"stream":true})))
+}
 pub fn request(p: &str, m: &str, messages: Vec<Value>) -> Result<RequestBuilder, String> {
     let (url, secret) = match p {
         "openai" => ("https://api.openai.com/v1/chat/completions", Some(KEYS[0])),
@@ -249,4 +318,100 @@ mod tests {
         let req = Client::builder().no_proxy().build().unwrap().get(url);
         assert_eq!(stream(req, |_| Ok(())).await.unwrap(), "été");
     }
+}
+
+#[test]
+fn compatible_endpoint_and_isolation() {
+    let a = "https://llm.example/v1";
+    assert_eq!(
+        compatible_url(a).unwrap().as_str(),
+        "https://llm.example/v1/chat/completions"
+    );
+    assert_eq!(
+        history_provider("compatible", Some(a)),
+        history_provider(
+            "compatible",
+            Some("https://llm.example/v1/chat/completions")
+        )
+    );
+    assert_ne!(
+        history_provider("compatible", Some(a)),
+        history_provider("compatible", Some("https://other.example/v1"))
+    );
+    for url in [
+        "file:///etc/passwd",
+        "https://u:p@host/v1",
+        "https://host/v1?token=s",
+        "https://host/v1#x",
+    ] {
+        assert!(compatible_url(url).is_err());
+    }
+    assert!(compatible_request("http://server/v1", "devstral", Some("secret"), vec![]).is_err());
+    let r = compatible_request(a, "devstral", Some("secret"), vec![])
+        .unwrap()
+        .build()
+        .unwrap();
+    assert_eq!(r.headers()["authorization"], "Bearer secret");
+    assert!(
+        !compatible_request("http://127.0.0.1:8000/v1", "devstral", None, vec![])
+            .unwrap()
+            .build()
+            .unwrap()
+            .headers()
+            .contains_key("authorization")
+    );
+}
+
+#[tokio::test(flavor = "current_thread")]
+async fn compatible_stream_with_bearer() {
+    use std::{
+        io::{Read, Write},
+        net::TcpListener,
+    };
+    let listener = TcpListener::bind("127.0.0.1:0").unwrap();
+    let endpoint = format!("http://{}/v1", listener.local_addr().unwrap());
+    let server = std::thread::spawn(move || {
+        let (mut socket, _) = listener.accept().unwrap();
+        socket
+            .set_read_timeout(Some(Duration::from_secs(5)))
+            .unwrap();
+        let mut bytes = Vec::new();
+        let mut buf = [0; 4096];
+        loop {
+            let n = socket.read(&mut buf).unwrap();
+            assert!(n > 0);
+            bytes.extend_from_slice(&buf[..n]);
+            if let Some(end) = bytes.windows(4).position(|w| w == b"\r\n\r\n") {
+                let header = String::from_utf8_lossy(&bytes[..end]).to_lowercase();
+                let len = header
+                    .lines()
+                    .find_map(|line| line.strip_prefix("content-length:"))
+                    .unwrap()
+                    .trim()
+                    .parse::<usize>()
+                    .unwrap();
+                if bytes.len() < end + 4 + len {
+                    continue;
+                }
+                assert!(header.starts_with("post /v1/chat/completions "));
+                assert!(header.contains("authorization: bearer test-only"));
+                let body: Value = serde_json::from_slice(&bytes[end + 4..end + 4 + len]).unwrap();
+                assert_eq!(body["model"], "devstral");
+                assert_eq!(body["messages"][0]["content"], "Bonjour");
+                assert_eq!(body["stream"], true);
+                break;
+            }
+        }
+        let output=b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nConnection: close\r\n\r\ndata: {\"choices\":[{\"delta\":{\"content\":\"OK\"}}]}\n\ndata: [DONE]\n\n";
+        socket.write_all(output).unwrap();
+    });
+    let req = compatible_request(
+        &endpoint,
+        "devstral",
+        Some("test-only"),
+        vec![json!({"role":"user","content":"Bonjour"})],
+    )
+    .unwrap();
+    assert_eq!(stream(req, |_| Ok(())).await.unwrap(), "OK");
+    server.join().unwrap();
 }

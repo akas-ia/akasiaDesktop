@@ -89,6 +89,15 @@
 - [x] Bound embedding responses and read back encrypted backups
 - [ ] Native installation, upgrade and recovery tests on all three platforms
 
+## 0.9.4 — Models and terminals
+- [x] Configurable OpenAI-compatible endpoints and model IDs
+- [x] Subscription shortcuts via official CLI clients
+- [x] Detected external terminal selection and integrated terminal access
+
+## 0.9.5+ — Refinements
+- [ ] Native user feedback and configuration improvements
+- [ ] Plan further refinements before release candidate
+
 ## 1.0 — Community release
 - [ ] Accessibility and localization
 - [ ] Update mechanism

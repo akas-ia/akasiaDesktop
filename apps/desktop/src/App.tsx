@@ -37,6 +37,21 @@ export default function App() {
   });
   const [targetNote,jumpNote]=useState<{id:number}|null>(null);
   const [targetProject,jumpProject]=useState<{id:number,kind?:string}|null>(null);
+  const [terminalPicker, setTerminalPicker] = useState(false);
+  const [external, setExternal] = useState<{id:string;label:string}[]>([]);
+  const [externalError, setExternalError] = useState("");
+  const [agentPreset, setAgentPreset] = useState<{id:string}|null>(null);
+  function openTerminalPicker() {
+    setPage("tools");
+    setTerminalPicker(true);
+    setExternalError("");
+    if (native) invoke<{id:string;label:string}[]>("external_terminals").then(setExternal).catch(e=>setExternalError(String(e)));
+  }
+  function subscription(id:string) {
+    setAgentPreset({id});
+    setChatMode("cli");
+    setPage("chat");
+  }
   const [chatMode, setChatMode] = useState<"api" | "cli">("api");
   const terminalVisible = page === "terminal" || (page === "chat" && chatMode === "cli");
   // Keep the terminal mounted after the first visit so PTYs survive navigation.
@@ -68,10 +83,11 @@ export default function App() {
   }
   useEffect(() => {
     if (!native || floating) return;
-    const sink = new Channel<{ kind: "draft"; text: string } | { kind: "agents" | "notes_changed" }>();
+    const sink = new Channel<{ kind: "draft"; text: string } | { kind: "agents" | "notes_changed" | "terminal_picker" }>();
     sink.onmessage = (action) => {
       if (action.kind === "draft") receive(action.text);
       else if (action.kind === "notes_changed") notesChanged();
+      else if (action.kind === "terminal_picker") openTerminalPicker();
       else { setChatMode("cli"); setPage("chat"); }
     };
     void invoke("connect_chat", { sink }).catch(() =>
@@ -82,6 +98,12 @@ export default function App() {
   async function action(tool: string) {
     setMenu(false);
     setStatus("");
+    if (tool === "terminal") {
+      if (floating && native) {
+        try { await invoke("show_terminal_picker"); } catch (e) { setStatus(String(e)); }
+      } else { setFloating(false); openTerminalPicker(); }
+      return;
+    }
     if (tool === "agents") {
       if (floating && native) {
         try { await invoke("show_agents"); } catch (e) { setStatus(String(e)); }
@@ -208,6 +230,16 @@ export default function App() {
             </button>
           ))}
         </div>
+        {terminalPicker && page==="tools" && <section className="hcard terminalPicker" aria-label="Choisir un terminal">
+          <div className="hline"><h3>Choisir un terminal</h3><button onClick={()=>setTerminalPicker(false)}>Fermer</button></div>
+          <div className="terminalChoices">
+            <button onClick={()=>{setTerminalPicker(false);setPage("terminal")}}>Terminal Akasia · intégré</button>
+            {external.map(t=><button key={t.id} onClick={async()=>{try{await invoke("launch",{tool:"terminal",terminal:t.id});setTerminalPicker(false);setStatus("Terminal lancé.");}catch(e){setExternalError(String(e))}}}>{t.label}</button>)}
+          </div>
+          <button onClick={openTerminalPicker}>Actualiser la détection</button>
+          {externalError && <p role="alert">{externalError}</p>}
+          {!external.length&&!externalError&&<p>Aucun terminal externe détecté.</p>}
+        </section>}
         <footer role="status">
           {status ||
             (native
@@ -237,6 +269,8 @@ export default function App() {
       <div className="chatSwitch" hidden={page !== "chat"} role="group" aria-label="Mode de chat">
         <button aria-pressed={chatMode === "api"} onClick={() => setChatMode("api")}>Conversation API</button>
         <button aria-pressed={chatMode === "cli"} onClick={() => setChatMode("cli")}>Agents CLI</button>
+        <button onClick={()=>subscription("codex")}>ChatGPT (Codex)</button>
+        <button onClick={()=>subscription("claude")}>Claude (Claude Code)</button>
       </div>
       <div hidden={page !== "chat" || chatMode !== "api"}>
         <Chat scope={scope} closeScope={()=>openScope(null)}
@@ -258,7 +292,7 @@ export default function App() {
       <div hidden={!terminalVisible}>
         {(terminalVisible || terminalOpened) && (
           <Suspense fallback={<p role="status">Chargement du terminal…</p>}>
-            <Workspace suggestion={suggestion} visible={terminalVisible} cliMode={page === "chat" && chatMode === "cli"} />
+            <Workspace agentPreset={agentPreset} suggestion={suggestion} visible={terminalVisible} cliMode={page === "chat" && chatMode === "cli"} />
           </Suspense>
         )}
       </div>

@@ -9,6 +9,8 @@ type Props = {
   initial: number;
   query: string;
   provider: string;
+  endpoint?: string;
+  token?: string;
   model: string;
   name: string;
   ready: boolean;
@@ -119,6 +121,7 @@ export default function Recall({
   initial,
   query,
   provider,
+  endpoint, token,
   model,
   name,
   ready,
@@ -209,6 +212,7 @@ export default function Recall({
       reply(
         await invoke<string>("ask", {
           provider,
+          endpoint, token,
           model,
           question,
           selection: { project: id, items: selected },
@@ -379,7 +383,7 @@ export default function Recall({
             {model} ·{" "}
             {provider === "ollama"
               ? "Ollama local"
-              : "Service cloud · frais possibles"}{" "}
+              : provider === "compatible" ? "Serveur " + endpoint : "Service cloud · frais possibles"}{" "}
             · Question et extraits cochés uniquement. Réponse temporaire, hors
             historique.
           </p>

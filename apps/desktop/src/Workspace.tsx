@@ -63,8 +63,9 @@ function Screen({ tab, visible }: { tab: Tab; visible: boolean }) {
 }
 
 export default function Workspace({
-  suggestion, visible, cliMode,
+  suggestion, visible, cliMode, agentPreset,
 }: {
+  agentPreset?: {id:string}|null;
   visible: boolean;
   cliMode: boolean;
   suggestion: { text: string } | null;
@@ -75,7 +76,8 @@ export default function Workspace({
   const [shells, setShells] = useState<Choice[]>([]);
   const [agents, setAgents] = useState<Choice[]>([]);
   const [shell, pick] = useState("");
-  const [agent, pickAgent] = useState("");
+  const [agent, pickAgent] = useState(agentPreset?.id || "");
+  useEffect(()=>{if(agentPreset) pickAgent(agentPreset.id)},[agentPreset]);
   const [scanning, setScanning] = useState(false);
   const [tabs, update] = useState<Tab[]>([]);
   const [selected, select] = useState(0);
@@ -323,6 +325,7 @@ export default function Workspace({
           </button>
         )}
       </div>
+      {cliMode && (agent==="codex"||agent==="claude") && <p className="subscriptionHint">{agent==="codex"?"Codex · connexion avec ton compte ChatGPT":"Claude Code · connexion avec ton compte Claude"}. Installe le client officiel, clique sur Lancer et suis son authentification. Le client gère l’abonnement et ses permissions. Les échanges restent dans le terminal.</p>}
       <div className="sessionBar">
         <div className="launchGroup">
           <label htmlFor="terminal-shell">Shell</label>
