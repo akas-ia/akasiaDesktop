@@ -15,7 +15,8 @@ const date = new Intl.DateTimeFormat("fr-FR", {
 });
 const native = isTauri();
 
-export default function Memory({ visible, version, attach, changed }: {
+export default function Memory({ visible, version, attach, changed, target }: {
+  target:{id:number}|null;
   visible: boolean;
   version: number;
   attach: (note: Note) => void;
@@ -76,6 +77,7 @@ export default function Memory({ visible, version, attach, changed }: {
     catch (e) { warn(String(e)); }
     finally { setBusy(false); }
   }
+  useEffect(()=>{ if(target)void open(target.id) },[target]);
   async function save() {
     if (busy || !dirty || !draft.body.trim()) return;
     setBusy(true);

@@ -6,6 +6,7 @@ mod connectors;
 mod documents;
 mod extract;
 mod gateway;
+mod hub;
 mod launcher;
 mod library;
 mod memory;
@@ -176,6 +177,7 @@ pub fn run() {
             commands::app_info,
             project_action,
             project_recall,
+            workspace_action,
             automation::routine_action,
             automation::unread,
             automation::external_action,
@@ -229,4 +231,49 @@ async fn project_recall(
     Ok(serde_json::json!(
         recall::search(data, query, semantic).await?
     ))
+}
+
+#[tauri::command]
+async fn workspace_action(
+    window: tauri::WebviewWindow,
+    op: String,
+) -> Result<serde_json::Value, String> {
+    if window.label() != "main" {
+        return Err("Panneau requis.".into());
+    }
+    let mut files = Vec::new();
+    match op.as_str() {
+        "import" => {
+            let Some(paths) = rfd::AsyncFileDialog::new()
+                .set_title("Importer des notes Markdown")
+                .add_filter("Markdown", &["md", "markdown"])
+                .pick_files()
+                .await
+            else {
+                return Ok(serde_json::Value::Null);
+            };
+            files.extend(paths.into_iter().map(|p| p.path().to_owned()));
+        }
+        "export" => {
+            let Some(folder) = rfd::AsyncFileDialog::new()
+                .set_title("Exporter toutes les notes dans un nouveau sous-dossier")
+                .pick_folder()
+                .await
+            else {
+                return Ok(serde_json::Value::Null);
+            };
+            files.push(folder.path().to_owned());
+        }
+        _ => {}
+    }
+    tauri::async_runtime::spawn_blocking(move || {
+        let mut db = chat::open(window.app_handle())?;
+        match op.as_str() {
+            "import" => hub::import(&mut db, files),
+            "export" => hub::export(&db, &files[0]),
+            _ => hub::load(&db, &op),
+        }
+    })
+    .await
+    .map_err(|_| "Opération interrompue.")?
 }

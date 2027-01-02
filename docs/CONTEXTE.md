@@ -1,4 +1,4 @@
-# Mémoire du projet · Akasia Desktop 0.8.0 alpha
+# Mémoire du projet · Akasia Desktop 0.9.0 alpha
 
 ## Reprendre un projet
 
@@ -16,7 +16,7 @@ Le classement par défaut privilégie les mots communs à la question et aux sou
 
 Le traitement couvre jusqu’à 200 éléments de chaque catégorie, dont 200 passages documentaires, et les 6 000 premiers caractères de chaque texte, découpés par tranches de 1 000. Pour un échange, le titre reprend les 200 premiers caractères de la question. Au maximum 16 extraits sont affichés en plus du bilan. Utilise **Documents** pour chercher plus loin dans un fichier.
 
-Pour classer les résultats par sens, démarre Ollama avec le modèle embeddinggemma installé localement. Pour installer ce modèle si nécessaire, lance `ollama pull embeddinggemma` dans ton terminal. Ce téléchargement séparé nécessite une connexion. Coche **Par sens · Ollama** puis clique sur **Rechercher**. La question et jusqu’à 48 extraits candidats sont envoyés à 127.0.0.1 sur le port 11434 avant la sélection finale. Akasia compare les vecteurs en mémoire et ne les enregistre pas. Si le service est indisponible, décoche cette option et relance la recherche.
+Pour classer les résultats par sens, démarre Ollama avec le modèle embeddinggemma installé localement. Pour installer ce modèle si nécessaire, lance `ollama pull embeddinggemma` dans ton terminal. Ce téléchargement séparé nécessite une connexion. Coche **Par sens · Ollama** puis clique sur **Rechercher**. La question et jusqu’à 48 extraits candidats sont envoyés à 127.0.0.1 sur le port 11434 avant la sélection finale. Akasia enregistre les vecteurs des extraits localement et les réutilise pour ce projet. Seuls la question et les extraits sans vecteur sont transmis à Ollama. Pour effacer les vecteurs, ouvre **Aujourd’hui → Réglages → Vider l’index**. Si le service est indisponible, décoche cette option et relance la recherche.
 
 ## Suggestions et bilan
 

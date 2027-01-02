@@ -9,6 +9,7 @@ import Chat from "./Chat";
 import Documents, { type Source } from "./Documents";
 import Memory, { type Note } from "./Memory";
 import Workspace from "./Workspace";
+import Hub from "./Hub";
 
 const native = isTauri();
 const tools = [
@@ -25,7 +26,12 @@ export default function App() {
   useEffect(()=>{refresh();const id=setInterval(refresh,20000);return()=>clearInterval(id)},[]);
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState(false);
-  const [page, setPage] = useState("tools");
+  const [page, setPage] = useState(()=>{
+    const start=localStorage.getItem("launch")||"today";
+    return native&&["today","tools","projects","chat","memory"].includes(start)?start:"tools";
+  });
+  const [targetNote,jumpNote]=useState<{id:number}|null>(null);
+  const [targetProject,jumpProject]=useState<{id:number,kind?:string}|null>(null);
   const [chatMode, setChatMode] = useState<"api" | "cli">("api");
   const terminalVisible = page === "terminal" || (page === "chat" && chatMode === "cli");
   const [suggestion, suggest] = useState<{ text: string } | null>(null);
@@ -167,7 +173,7 @@ export default function App() {
   return (
     <main className={(terminalVisible ? "wide " : "") + (page === "chat" ? "chat-mode" : "")}>
       <header>
-        <strong>AKASIA</strong>
+        <button aria-pressed={page==="today"} onClick={()=>setPage("today")}>Aujourd’hui</button>
         <button
           aria-pressed={page === "tools"}
           onClick={() => setPage("tools")}
@@ -191,6 +197,7 @@ export default function App() {
           {native ? "Quitter" : "Voir le robot"}
         </button>
       </header>
+      {page==="today"&&<Hub changed={()=>notesChanged()} go={p=>{if(p==="chat")setChatMode("api");setPage(p)}} note={id=>{jumpNote({id});setPage("memory")}} project={(id,kind)=>{jumpProject({id,kind});setPage("projects")}}/>}
       <section hidden={page !== "tools"}>
         <div className="hero">
           <div>
@@ -224,7 +231,7 @@ export default function App() {
       </section>
       {page==="routines"&&<Routines unread={unread} refresh={refresh}/>}
       <div hidden={page !== "projects"}>
-        <Projects recall={id=>{openScope({id});receive("")}} visible={page === "projects"} />
+        <Projects target={targetProject} recall={id=>{openScope({id});receive("")}} visible={page === "projects"} />
       </div>
       <div hidden={page !== "documents"}>
         <Documents visible={page === "documents"}
@@ -238,7 +245,7 @@ export default function App() {
           }} />
       </div>
       <div hidden={page !== "memory"}>
-        <Memory visible={page === "memory"} version={version} changed={notesChanged}
+        <Memory target={targetNote} visible={page === "memory"} version={version} changed={notesChanged}
           attach={selected => { attach(selected); receive(""); }} />
       </div>
       <div className="chatSwitch" hidden={page !== "chat"} role="group" aria-label="Mode de chat">

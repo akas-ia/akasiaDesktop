@@ -1,4 +1,4 @@
-# Akasia Desktop 0.8.0 alpha — Windows x64
+# Akasia Desktop 0.9.0 alpha — Windows x64
 
 Extrais tout le ZIP. Quitte les instances existantes par clic droit sur le robot, puis choisis une seule méthode.
 
@@ -6,6 +6,8 @@ Extrais tout le ZIP. Quitte les instances existantes par clic droit sur le robot
 - Ou lance Portable/akasia-desktop.exe sans déplacer sa DLL. Le runtime Microsoft Edge WebView2 doit être disponible.
 
 Le paquet de test est non signé et compilé sous Linux pour Windows x64. Ne désactive pas les protections système. Le robot apparaît en bas à droite. Un clic ouvre le panneau, un clic droit affiche le menu. Fermer le panneau garde le robot actif.
+
+L’accueil par défaut est **Aujourd’hui**. Consulte Accueil.txt pour le graphe, les doublons, les réglages et le transfert des notes.
 
 ## Écrire ou dicter depuis le robot
 
@@ -64,4 +66,4 @@ Le guide Routines.txt explique comment programmer un bilan local et tester les c
 
 Le guide Contexte.txt explique comment interroger un projet, choisir les sources et préparer un bilan en français.
 
-Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.8.0
+Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.9.0

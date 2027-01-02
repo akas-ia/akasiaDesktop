@@ -18,6 +18,12 @@ pub struct Selection {
 pub struct Results {
     items: Vec<Item>,
     limited: bool,
+    #[serde(skip)]
+    path: Option<String>,
+    #[serde(skip)]
+    project: i64,
+    #[serde(skip)]
+    version: i64,
 }
 const DB: &str = "Mémoire du projet inaccessible.";
 const STALE: &str = "Une source a changé. Relance la recherche.";
@@ -59,8 +65,88 @@ fn tokens(s: &str) -> Vec<String> {
         .map(str::to_owned)
         .collect()
 }
+pub fn index_init(db: &Connection) -> Result<(), String> {
+    db.execute_batch("CREATE TABLE IF NOT EXISTS recall_vectors(project INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,k TEXT NOT NULL,vector BLOB NOT NULL,PRIMARY KEY(project,k));
+ CREATE TABLE IF NOT EXISTS recall_epoch(epoch INTEGER NOT NULL);
+ INSERT INTO recall_epoch SELECT 0 WHERE NOT EXISTS(SELECT 1 FROM recall_epoch);").map_err(|_|DB)?;
+    // Drop affected vectors when a source changes, even outside the search UI.
+    for (table, kind) in [
+        ("notes", "note"),
+        ("turns", "turn"),
+        ("chunks", "doc"),
+        ("tasks", "task"),
+    ] {
+        for event in ["UPDATE", "DELETE"] {
+            db.execute_batch(&format!(
+                "CREATE TRIGGER IF NOT EXISTS recall_{table}_{event} AFTER {event} ON {table} BEGIN
+ DELETE FROM recall_vectors WHERE k GLOB '{kind}-'||old.id||'-*';
+ UPDATE recall_epoch SET epoch=epoch+1; END;"
+            ))
+            .map_err(|_| DB)?;
+        }
+    }
+    db.execute_batch(
+        "CREATE TRIGGER IF NOT EXISTS recall_detach AFTER DELETE ON project_links BEGIN
+ DELETE FROM recall_vectors WHERE project=old.project;
+ UPDATE recall_epoch SET epoch=epoch+1; END;
+ CREATE TRIGGER IF NOT EXISTS recall_project AFTER DELETE ON projects BEGIN
+ DELETE FROM recall_vectors WHERE project=old.id;
+ UPDATE recall_epoch SET epoch=epoch+1; END;
+ CREATE TRIGGER IF NOT EXISTS recall_doc AFTER UPDATE ON documents BEGIN
+ DELETE FROM recall_vectors WHERE k GLOB 'doc-*';
+ UPDATE recall_epoch SET epoch=epoch+1; END;",
+    )
+    .map_err(|_| DB.into())
+}
+fn epoch(db: &Connection) -> Result<i64, String> {
+    db.query_row("SELECT epoch FROM recall_epoch", [], |r| r.get(0))
+        .map_err(|_| DB.into())
+}
+fn lookup(db: &Connection, project: i64, key: &str) -> Option<Vec<f64>> {
+    let bytes: Vec<u8> = db
+        .query_row(
+            "SELECT vector FROM recall_vectors WHERE project=? AND k=?",
+            rusqlite::params![project, key],
+            |r| r.get(0),
+        )
+        .ok()?;
+    if bytes.is_empty() || bytes.len() % 8 != 0 {
+        return None;
+    }
+    Some(
+        bytes
+            .chunks_exact(8)
+            .map(|a| f64::from_le_bytes(a.try_into().unwrap()))
+            .collect(),
+    )
+}
+fn persist(
+    db: &Connection,
+    project: i64,
+    version: i64,
+    entries: &[(String, Vec<f64>)],
+) -> Result<(), String> {
+    let tx = db.unchecked_transaction().map_err(|_| DB)?;
+    if epoch(&tx)? != version {
+        return Err(STALE.into());
+    }
+    for (key, vector) in entries {
+        let bytes = vector
+            .iter()
+            .flat_map(|x| x.to_le_bytes())
+            .collect::<Vec<_>>();
+        tx.execute(
+            "INSERT OR REPLACE INTO recall_vectors VALUES(?,?,?)",
+            rusqlite::params![project, key, bytes],
+        )
+        .map_err(|_| DB)?;
+    }
+    tx.commit().map_err(|_| DB.into())
+}
+
 fn collect(db: &Connection, project: i64) -> Result<Results, String> {
     crate::projects::init(db)?;
+    index_init(db)?;
     let tx = db.unchecked_transaction().map_err(|_| DB)?;
     let (name,total,done,late):(String,i64,i64,i64)=tx.query_row("SELECT name,count(t.id),total(status='done'),total(status!='done' AND due<>'' AND due<date('now','localtime')) FROM projects p LEFT JOIN tasks t ON t.project=p.id WHERE p.id=? GROUP BY p.id",[project],|r|Ok((r.get(0)?,r.get(1)?,r.get::<_,f64>(2)? as i64,r.get::<_,f64>(3)? as i64))).map_err(|_|STALE)?;
     let mut items = vec![Item {
@@ -87,7 +173,13 @@ fn collect(db: &Connection, project: i64) -> Result<Results, String> {
  }
  }
  }
-    Ok(Results { items, limited })
+    Ok(Results {
+        items,
+        limited,
+        path: db.path().filter(|s| !s.is_empty()).map(str::to_owned),
+        project,
+        version: epoch(&tx)?,
+    })
 }
 pub fn prepare(db: &Connection, s: Selection, q: &str) -> Result<String, String> {
     if s.items.is_empty() || s.items.len() > 8 {
@@ -158,12 +250,24 @@ pub async fn search(mut data: Results, query: String, semantic: bool) -> Result<
         }
         data.limited |= ranked.len() > 48;
         ranked.truncate(48);
-        let mut input = vec![query.clone()];
-        input.extend(
+        let cached = {
+            let db = data
+                .path
+                .as_ref()
+                .map(Connection::open)
+                .transpose()
+                .map_err(|_| DB)?;
             ranked
                 .iter()
-                .map(|(i, _, _)| format!("{}\n{}", i.title, i.body)),
-        );
+                .map(|(i, _, _)| db.as_ref().and_then(|db| lookup(db, data.project, &i.key)))
+                .collect::<Vec<_>>()
+        };
+        let mut input = vec![query.clone()];
+        for ((i, _, _), v) in ranked.iter().zip(&cached) {
+            if v.is_none() {
+                input.push(format!("{}\n{}", i.title, i.body));
+            }
+        }
         #[derive(Deserialize)]
         struct Response {
             embeddings: Vec<Vec<f64>>,
@@ -186,11 +290,24 @@ pub async fn search(mut data: Results, query: String, semantic: bool) -> Result<
             .await
             .map_err(|_| EMBED)?
             .embeddings;
-        if vectors.len() != ranked.len() + 1 {
+        if vectors.len() != input.len() {
             return Err(EMBED.into());
         }
-        for ((_, score, _), v) in ranked.iter_mut().zip(&vectors[1..]) {
-            *score = ((cosine(&vectors[0], v)? + 1.) * 100000.) as usize;
+        let mut missing = vectors[1..].iter();
+        let mut entries = Vec::new();
+        for ((item, score, _), old) in ranked.iter_mut().zip(cached) {
+            let v = if let Some(v) = old {
+                v
+            } else {
+                let v = missing.next().ok_or(EMBED)?.clone();
+                entries.push((item.key.clone(), v.clone()));
+                v
+            };
+            *score = ((cosine(&vectors[0], &v)? + 1.) * 100000.) as usize;
+        }
+        if let Some(path) = &data.path {
+            let db = Connection::open(path).map_err(|_| DB)?;
+            persist(&db, data.project, data.version, &entries)?;
         }
         ranked.sort_by_key(|(_, score, _)| std::cmp::Reverse(*score));
     }
@@ -230,4 +347,23 @@ mod tests {
         db.execute("DELETE FROM tasks WHERE id=1", []).unwrap();
         assert!(prepare(&db, selection(1), "Q").is_err());
     }
+}
+
+#[cfg(test)]
+#[test]
+fn vector_lifecycle() {
+    let db = Connection::open_in_memory().unwrap();
+    crate::projects::init(&db).unwrap();
+    index_init(&db).unwrap();
+    db.execute_batch(
+        "INSERT INTO projects VALUES(1,'A');INSERT INTO tasks VALUES(1,1,'X','','doing');",
+    )
+    .unwrap();
+    let v = epoch(&db).unwrap();
+    let entries = vec![("task-1-0".into(), vec![1., 0.])];
+    persist(&db, 1, v, &entries).unwrap();
+    assert_eq!(lookup(&db, 1, "task-1-0"), Some(vec![1., 0.]));
+    db.execute("UPDATE tasks SET title='Y'", []).unwrap();
+    assert!(lookup(&db, 1, "task-1-0").is_none());
+    assert!(persist(&db, 1, v, &entries).is_err());
 }

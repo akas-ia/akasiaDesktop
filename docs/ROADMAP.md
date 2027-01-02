@@ -63,8 +63,16 @@
 - [x] Explicit source review, stale selection checks and isolated temporary answers
 - [x] Project name suggestion from a draft and next task suggestion
 - [x] French scheduling patterns with confirmation for the global report
-- [ ] Persistent semantic index for large projects
+- [ ] Full-corpus semantic retrieval beyond the lexical shortlist
 - [ ] General natural-language workflow creation
+
+## 0.9 — Daily workspace
+- [x] Today dashboard and navigation to projects and notes
+- [x] Interactive project graph and shared resources
+- [x] Local note similarity review and Markdown transfer
+- [x] Persistent SQLite vectors for semantic reranking, invalidation and reset
+- [x] Preferences and shortcuts to detailed settings
+- [ ] Extend the visual refresh to all legacy editors
 
 ## 1.0 — Community release
 - [ ] Accessibility and localization

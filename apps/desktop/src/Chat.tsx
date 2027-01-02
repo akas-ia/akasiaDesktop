@@ -107,7 +107,11 @@ export default function Chat({
       .catch((e) => setError(String(e)));
   }
   useEffect(() => {
-    if (native) configure(null);
+    if(!native)return;
+    const sync=()=>configure(null);
+    sync();
+    window.addEventListener("akasia-startup",sync);
+    return()=>window.removeEventListener("akasia-startup",sync);
   }, []);
   useEffect(() => {
     let live = true;

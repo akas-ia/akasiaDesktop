@@ -15,7 +15,7 @@ function today(){
   return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
 }
 
-export default function Projects({visible,recall}:{visible:boolean,recall:(id:number)=>void}){
+export default function Projects({visible,recall,target}:{target:{id:number,kind?:string}|null,visible:boolean,recall:(id:number)=>void}){
   const [projects,list]=useState<Project[]>([]);
   const [id,select]=useState(0);
   const current=projects.find(p=>p.id===id);
@@ -76,6 +76,9 @@ export default function Projects({visible,recall}:{visible:boolean,recall:(id:nu
     select(next);tab(k);edit(blank);setMode("");search("");page(0);only(true);
     setFilter("all");show(null);warn("");setItems([]);setTasks([]);
   }
+  useEffect(()=>{
+    if(target)open(target.id,target.kind==="turn"||target.kind==="doc"?target.kind:"tasks");
+  },[target]);
   async function mutate(action:object,after?:(result:number)=>void){
     if(busy)return;
     lock(true);warn("");

@@ -62,6 +62,13 @@ A native thread checks the local clock every 30 seconds. An immediate SQLite tra
 
 ## Project recall
 
-A main-window command reads a bounded snapshot of the selected project and its links in one SQLite transaction. Ranking uses lexical overlap with interleaved categories on ties. Optional cosine reranking calls the loopback Ollama embedding endpoint with proxies and redirects disabled. The database transaction ends before that request. No embedding cache is written.
+A main-window command reads a bounded snapshot of the selected project and its links in one SQLite transaction. Ranking uses lexical overlap with interleaved categories on ties. Optional cosine reranking calls the loopback Ollama embedding endpoint with proxies and redirects disabled. The database transaction ends before that request. SQLite stores candidate vectors per project. The query vector is ephemeral.
 
 The chat command re-reads the project and checks each selected key, title and excerpt against a fresh snapshot. A project question uses a single outbound message and skips the shared history and persistence paths. The original conversation draft stays separate. French scheduling patterns use the existing local routine command only after confirmation.
+
+
+## Daily workspace
+
+Only the main window can request dashboard data, graph links, note similarity, vector reset or Markdown transfers. Native file dialogs supply the selected paths. Exports use a new directory and numeric note identifiers. Imports reuse the note validator and never update an existing note.
+
+The vector cache holds little-endian numeric arrays for excerpts used during semantic reranking. Source triggers remove stale entries. A generation counter prevents in-flight results from repopulating a cleared or invalidated index. The SQLite transaction closes before the loopback request. A model change requires a manual reset in settings.
