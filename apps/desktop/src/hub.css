@@ -1,0 +1,273 @@
+main:not(.wide) {
+  padding: 0 clamp(16px, 4vw, 70px);
+  background:
+    radial-gradient(ellipse at 92% 0%, #1b3842, transparent 48%), #101727;
+}
+main > header {
+  gap: 3px;
+  justify-content: space-between;
+  border-color: #94acc52b;
+}
+main > header button {
+  font-weight: 500;
+  white-space: nowrap;
+  font-size: 13px;
+  padding: 8px 10px;
+  border-radius: 9px;
+}
+main > header button[aria-pressed="true"] {
+  color: #98f1dc;
+  background: #213e47;
+}
+main > header button:last-child {
+  margin-left: 0;
+  color: #a6b8ce;
+}
+main > header button:last-child:hover {
+  color: #ffb397;
+}
+.hub {
+  margin: 0 auto;
+  max-width: 1250px;
+  height: calc(100vh - 72px);
+  overflow: auto;
+  padding: 21px 4px 26px;
+  color: #eef6ff;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  scrollbar-color: #405068 transparent;
+}
+.hub h1,
+.hub h3 {
+  margin: 0;
+  letter-spacing: -0.025em;
+  font-weight: 600;
+  line-height: 1.3;
+}
+.hub h1 {
+  font-size: 29px;
+  margin-top: 3px;
+}
+.hub h3 {
+  font-size: 16px;
+}
+.hub small,
+.hub p {
+  font-size: 13px;
+  color: #afc2d6;
+  line-height: 1.45;
+}
+.hub .htop > div > small {
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #92d9d4;
+}
+.hline,
+.hswitch,
+.hstats {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+.hswitch {
+  border-radius: 11px;
+  background: #0d1728b8;
+  border: 1px solid #90abcc29;
+  gap: 2px;
+  padding: 3px;
+}
+.hub button,
+.hub input,
+.hub select {
+  font: inherit;
+  color: inherit;
+  background: #20354b;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-size: 13px;
+  max-width: 100%;
+  text-align: left;
+  color-scheme: dark;
+  accent-color: #83ebd9;
+}
+.hub select,
+.hub input:not([type="checkbox"]) {
+  background: #101a2b;
+  border-color: #38536c;
+}
+.hub button:disabled {
+  opacity: 0.5;
+}
+.hub button:hover,
+.hub button[aria-pressed="true"] {
+  background: #294357;
+  color: #98f1dc;
+}
+.hub .hprimary {
+  background: #8ee8d7;
+  color: #10243a;
+  font-weight: 600;
+}
+.hswitch button {
+  background: transparent;
+  color: #c1d1e4;
+}
+.hstats {
+  margin: 22px 0 16px;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  background: linear-gradient(115deg, #20364c, #192a41 65%, #203647);
+  border: 1px solid #91bdd833;
+  border-radius: 15px;
+  gap: 0;
+  padding: 16px 0;
+}
+.hstats div {
+  padding: 0 20px;
+  display: grid;
+  gap: 3px;
+  border-left: 1px solid #93aec72b;
+}
+.hstats div:first-child {
+  border: 0;
+}
+.hstats b {
+  font: 600 26px/1.1 system-ui;
+  color: #e4ecfc;
+  letter-spacing: -0.04em;
+}
+.hstats div:nth-child(1) b {
+  color: #ffb397;
+}
+.hstats div:nth-child(2) b {
+  color: #8ee8d7;
+}
+.hgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.hcard {
+  padding: 16px;
+  background: #172338e3;
+  border: 1px solid #94b5ce29;
+  border-radius: 14px;
+  margin-bottom: 14px;
+  min-width: 0;
+}
+.hcard > .hline:first-child {
+  margin-bottom: 8px;
+}
+.hcard > .hline > button {
+  color: #8ee8d7;
+  background: transparent;
+  padding: 4px 0;
+  font-size: 12px;
+}
+.hub .hrow,
+.hub .hprogress {
+  width: 100%;
+  border-radius: 0;
+  background: transparent;
+  border-top: 1px solid #aec5dd1c;
+  padding: 12px 3px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+}
+.hrow small {
+  display: block;
+  font-size: 12px;
+}
+.hrow > small {
+  flex-shrink: 0;
+}
+.hub .hprogress {
+  display: block;
+  padding: 7px 3px;
+}
+.hprogress progress {
+  height: 5px;
+  width: 100%;
+  accent-color: #8ee8d7;
+}
+.hub .htop {
+  margin-bottom: 17px;
+}
+.map {
+  background:
+    radial-gradient(circle, #9eb8d422 1px, transparent 1px) 0 0/16px 16px,
+    #142035;
+}
+.map svg {
+  width: 100%;
+}
+.map svg text {
+  text-anchor: middle;
+  fill: #edf6ff;
+  font-size: 13px;
+}
+.map svg g[role] {
+  cursor: pointer;
+}
+.map svg g[role]:hover circle {
+  stroke: white;
+  stroke-width: 3;
+}
+.hub > .hline + .hgrid {
+  margin-top: 16px;
+}
+.hub .hcard > h3 {
+  margin: 8px 0 14px;
+}
+.hub [role="status"] {
+  color: #9feadf;
+}
+@media (max-width: 850px) {
+  main > header button {
+    font-size: 12px;
+    padding: 7px 5px;
+  }
+  main > header {
+    gap: 0;
+  }
+}
+@media (max-width: 670px) {
+  main > header {
+    flex-wrap: wrap;
+    justify-content: center;
+    align-content: center;
+    gap: 1px 5px;
+  }
+  .hgrid {
+    display: block;
+  }
+  .hstats div {
+    padding: 0 9px;
+  }
+  .hstats small {
+    font-size: 11px;
+  }
+  .hstats {
+    align-items: start;
+  }
+  .hub h1 {
+    font-size: 24px;
+  }
+  .hub {
+    padding-top: 12px;
+  }
+  .hstats b {
+    font-size: 22px;
+  }
+  .hswitch button {
+    padding: 7px 9px;
+  }
+}

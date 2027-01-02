@@ -1,0 +1,64 @@
+.documents {
+  height:calc(100vh - 72px); min-height:400px; display:grid;
+  grid-template-columns:minmax(168px,30%) minmax(0,1fr);
+  gap:20px; padding:18px 0; font-size:13px;
+}
+.documents aside,.docContent,.catalog {
+  display:flex; flex-direction:column; gap:10px; min-height:0; min-width:0;
+}
+.documents aside {border-right:1px solid #ffffff25; padding-right:14px;}
+.docRow {display:flex; align-items:center; gap:4px; justify-content:space-between;}
+.documents button {font-size:13px; padding:9px 10px; border-radius:9px;}
+.documents button:disabled {opacity:.5; cursor:default;}
+.documents .positive {background:#83ebd9; color:#102538; font-weight:600;}
+.documents .positive:hover:not(:disabled) {background:#adeddf;}
+.documents .removeDoc {color:#ffbaa8;}
+.catalog,.passages {overflow:auto; flex:1; padding:2px; min-height:90px;}
+.catalog {gap:3px;}
+.catalog button {text-align:left; border-left:3px solid transparent; flex-shrink:0; overflow-wrap:anywhere;}
+.catalog button[aria-pressed=true] {border-left-color:#83ebd9;}
+.catalog span,.docPath {display:block; overflow:hidden; white-space:nowrap; text-overflow:ellipsis;}
+.catalog small {display:block; margin-top:5px;}
+.documents small {font-size:12px;}
+.docContent {overflow:auto;}
+.docContent form {padding:4px; border-radius:12px; background:#0e192c; border-color:#344961;}
+.docContent input[type=search] {min-width:0; flex:1; font:inherit; font-size:14px; color:inherit; background:none; border:none; padding:8px;}
+.docContent input::placeholder {color:#a7bad1;}
+.docContent input:focus-visible {outline:1px solid #83ebd9;}
+.docIntro {text-align:center; margin:clamp(12px,9vh,80px) auto; max-width:365px; line-height:1.55;}
+.docIntro h2 {font-size:20px; margin:0;}
+.docIntro p {font-size:14px;}
+.docIntro small {color:#89decf;}
+.passages article {border:1px solid #344961; background:#101e31; border-radius:12px; margin-bottom:9px; overflow-wrap:anywhere;}
+.passages article.picked {border-color:#498b85;}
+.passages label {display:flex; align-items:center; gap:8px; color:#9cebdd; cursor:pointer; padding:10px 12px; font-weight:600;}
+.passages input {accent-color:#83ebd9; margin:0;}
+.passages article div,.references details div {white-space:pre-wrap; padding:0 12px 12px; color:#cee0f4; line-height:1.55; overflow-wrap:anywhere;}
+.docReport,.docConfirm {color:#a5ecde; overflow:auto; max-height:105px; flex-shrink:0; overflow-wrap:anywhere;}
+.docConfirm {color:#ffcfb2;}
+.docReport summary,.references summary,.sourceBundle summary {cursor:pointer; color:#89e5d5; overflow-wrap:anywhere;}
+.docReport details {margin-top:5px; line-height:1.6;}
+.paging button,.sending button {font-size:12px; padding:7px;}
+.references,.sourceBundle {white-space:normal; font-size:12px; line-height:1.5;}
+.references details {margin-top:4px;}
+.references details div {max-height:160px; overflow:auto; margin:6px 0; padding:8px; background:#0c1625; border-radius:6px;}
+.sourceBundle {display:flex; align-items:flex-start; gap:6px; justify-content:space-between; padding:7px 10px; background:#203747; border-radius:10px;}
+.sourceBundle>details {flex:1; max-height:120px; overflow:auto;}
+.sourceBundle button {padding:2px 6px; font-size:12px;}
+@media (max-width:760px) {
+  main header button {padding:8px 6px; white-space:nowrap;}
+  .documents {gap:10px; padding:12px 0;}
+  .documents aside {padding-right:7px;}
+  .documents button {font-size:12px; padding:8px 6px;}
+  .documents .sending {flex-wrap:wrap;}
+  .documents .catalog small {font-size:11px;}
+}
+@media (max-width:565px) {
+  main header strong {display:none;}
+  main header {justify-content:space-between; gap:0;}
+  main header button:last-child {margin-left:0;}
+  .documents .docRow {gap:2px;}
+  .documents .catalog button {font-size:11px;}
+  .documents .docIntro h2 {font-size:17px;}
+  .documents .docIntro {margin-top:15px;}
+}

@@ -1,0 +1,129 @@
+.recall {
+  color: #eef5ff;
+  background: #121e30;
+  border: 1px solid #405974;
+  border-radius: 20px;
+  box-shadow: 0 20px 70px #0007;
+  width: min(720px, 94vw);
+  max-height: 91vh;
+  padding: 20px 24px;
+  font-size: 14px;
+  overflow-wrap: anywhere;
+  color-scheme: dark;
+  accent-color: #83ebd9;
+}
+.recall::backdrop {
+  background: #040916bd;
+}
+.recall.proposal {
+  width: min(480px, 92vw);
+}
+.recall h2,
+.recRow b,
+.recRow small {
+  margin: 0 auto 0 0;
+}
+.recRow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin: 8px 0 14px;
+}
+.recall textarea,
+.recall select {
+  width: 100%;
+  padding: 10px;
+  background: #0e1726;
+  border-radius: 10px;
+  border: 1px solid #405974;
+  font: inherit;
+  color: inherit;
+  resize: vertical;
+}
+.recall select {
+  width: auto;
+  max-width: 100%;
+  flex: 1;
+}
+.recall button,
+.chat .projectAsk {
+  background: #243951;
+  font-size: 13px;
+  border-radius: 9px;
+  padding: 8px 12px;
+}
+.recall button.accent,
+.chat .schedulePlan {
+  background: #83ebd9;
+  color: #10243a;
+  font-weight: 600;
+}
+.recall button:disabled {
+  opacity: 0.5;
+}
+.recall small {
+  color: #9fc6d7;
+  font-size: 12px;
+}
+.recall .recItem,
+.recSource {
+  display: flex;
+  gap: 10px;
+  border-top: 1px solid #34465c;
+  padding: 12px 0;
+  font-size: 14px;
+  align-items: flex-start;
+  color: inherit;
+  cursor: pointer;
+}
+.recSource {
+  display: block;
+  cursor: auto;
+}
+.recBody,
+.recAnswer {
+  display: block;
+  font-size: 14px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  color: #c0d0e4;
+  margin-top: 4px;
+}
+.recAnswer {
+  padding: 16px;
+  background: #1a3540;
+  color: #e3faf6;
+  border-radius: 12px;
+  margin-bottom: 16px;
+}
+.recall [role="alert"] {
+  color: #ffbca8;
+}
+.recRow button:hover,
+.chat .projectAsk:hover {
+  outline: 1px solid #83ebd9;
+}
+.organizer .nextTask {
+  color: #83ebd9;
+  text-align: left;
+  background: #1a3540;
+  text-overflow: ellipsis;
+  overflow: hidden;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+@media (max-width: 620px) {
+  .chat form {
+    flex-wrap: wrap;
+  }
+  .chat form textarea {
+    flex-basis: 100%;
+  }
+  .recall {
+    padding: 12px;
+  }
+  .recall h2 {
+    font-size: 17px;
+  }
+}

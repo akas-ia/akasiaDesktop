@@ -10,8 +10,8 @@ pub struct AppInfo {
 #[tauri::command]
 pub fn app_info() -> AppInfo {
     AppInfo {
-        name: "NOVA Desktop",
+        name: "AKASIA Desktop",
         version: env!("CARGO_PKG_VERSION"),
-        status: "scaffold",
+        status: "alpha",
     }
 }

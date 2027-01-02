@@ -8,4 +8,6 @@ target/
 *.log
 .vscode/
 .idea/
-src-tauri/gen/
+**/src-tauri/gen/
+*.tsbuildinfo
+apps/desktop/public/voice/

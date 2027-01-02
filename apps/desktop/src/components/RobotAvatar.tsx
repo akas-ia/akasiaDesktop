@@ -1,19 +1,100 @@
-export function RobotAvatar() {
+import { Component, lazy, Suspense, type ReactNode } from "react";
+import { useCompanion } from "../companion";
+
+const Robot3D = lazy(() => import("./Robot3D"));
+let supported: boolean | undefined;
+function hasWebGL() {
+  if (supported === undefined) {
+    try {
+      const gl = document.createElement("canvas").getContext("webgl2");
+      supported = !!gl;
+      gl?.getExtension("WEBGL_lose_context")?.loseContext();
+    } catch { supported = false; }
+  }
+  return supported;
+}
+
+class AvatarBoundary extends Component<{ children: ReactNode; fallback: ReactNode }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  render() { return this.state.failed ? this.props.fallback : this.props.children; }
+}
+
+export function RobotAvatar({ active = false }: { active?: boolean }) {
+  const fallback = <Drawing active={active} />;
+  if (!hasWebGL()) return fallback;
   return (
-    <div className="robot-wrap" aria-label="Mascotte NOVA, illustration temporaire">
-      <div className="robot-shadow" />
-      <div className="robot">
-        <div className="antenna"><i /></div>
-        <div className="robot-ear left" />
-        <div className="robot-ear right" />
-        <div className="robot-head">
-          <div className="face">
-            <span className="eye" /><span className="eye" />
-            <span className="mouth" />
-          </div>
-        </div>
-        <div className="robot-body"><span className="core" /></div>
-      </div>
-    </div>
+    <AvatarBoundary fallback={fallback}>
+      <Suspense fallback={fallback}><Robot3D active={active} /></Suspense>
+    </AvatarBoundary>
+  );
+}
+
+function Drawing({ active }: { active: boolean }) {
+  const { colors, still } = useCompanion();
+  return (
+    <svg
+      width="100%"
+      height="100%"
+      viewBox="0 0 124 124"
+      role="img"
+      aria-label="Akasia"
+    >
+      <g stroke="#243754" strokeWidth="2">
+        <path d="M62 23V11" strokeWidth="4" />
+        <circle cx="62" cy="10" r="5" fill="#ff875d" />
+        <rect x="38" y="69" width="48" height="44" rx="21" fill={colors.body} />
+        <rect
+          x="23"
+          y="74"
+          width="14"
+          height="29"
+          rx="7"
+          fill={colors.shell}
+          transform="rotate(18 30 88)"
+        />
+        <rect
+          x="87"
+          y="74"
+          width="14"
+          height="29"
+          rx="7"
+          fill={colors.shell}
+          transform={
+            active && !still ? "rotate(-145 94 79)" : "rotate(-18 94 88)"
+          }
+        />
+        <rect
+          x="14"
+          y="19"
+          width="96"
+          height="59"
+          rx="23"
+          fill={colors.shell}
+        />
+        <rect x="22" y="27" width="80" height="42" rx="16" fill="#0b1830" />
+      </g>
+      <path
+        d="M45 42v9M79 42v9"
+        stroke={colors.light}
+        strokeWidth="7"
+        strokeLinecap="round"
+      />
+      <path
+        d="M56 52q6 8 12 0"
+        fill="none"
+        stroke={colors.light}
+        strokeWidth="3"
+        strokeLinecap="round"
+      />
+      <circle
+        cx="62"
+        cy="93"
+        r="6"
+        fill="none"
+        stroke={colors.trim}
+        strokeWidth="4"
+      />
+    </svg>
   );
 }
