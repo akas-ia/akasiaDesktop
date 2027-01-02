@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { invoke } from "@tauri-apps/api/core";
 import "./hub.css";
+import BackupSettings from "./BackupSettings";
 import CompanionSettings from "./CompanionSettings";
 
 type Project = { id: number; name: string; total: number; done: number };
@@ -502,6 +503,7 @@ export default function Hub({ project, note, go, changed }: Props) {
       {tab === 3 && (
         <div className="hgrid settingsGrid">
           <CompanionSettings/>
+          <BackupSettings/>
           <div className="hcard">
             <h3>Préférences</h3>
             <p>Page au lancement</p>

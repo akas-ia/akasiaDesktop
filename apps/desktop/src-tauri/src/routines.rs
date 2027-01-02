@@ -16,7 +16,7 @@ pub enum Action {
     },
 }
 const ERR: &str = "Bilan local indisponible.";
-fn init(db: &Connection) -> Result<(), String> {
+pub(crate) fn init(db: &Connection) -> Result<(), String> {
     crate::projects::init(db)?;
     db.execute_batch("CREATE TABLE IF NOT EXISTS routine(id INTEGER PRIMARY KEY CHECK(id=1),day INTEGER,time TEXT,enabled INTEGER,last TEXT);
  INSERT OR IGNORE INTO routine VALUES(1,1,'09:00',0,'');

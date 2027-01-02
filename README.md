@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.1 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.2 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -19,6 +19,10 @@ Dans **Aujourd’hui → Réglages → Mon compagnon**, choisis la taille, la co
 ## Aujourd’hui
 
 L’accueil affiche les échéances, les projets et les notes à retrouver. Explore les liens dans **Graphe**, compare les notes dans **Doublons** et gère les préférences, l’index sémantique et le transfert Markdown dans **Réglages**. Consulte le [guide de l’accueil](docs/ACCUEIL.md).
+
+## Sauvegarde chiffrée
+
+Depuis **Aujourd’hui → Réglages**, crée, vérifie ou restaure une archive locale. La base de travail reste en clair. Consulte le [guide des sauvegardes](docs/SAUVEGARDE.md) pour connaître les exclusions et la procédure de récupération.
 
 ## Mémoire personnelle
 

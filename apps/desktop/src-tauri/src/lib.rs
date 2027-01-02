@@ -1,3 +1,5 @@
+mod backup;
+mod vault;
 mod automation;
 mod chat;
 mod cli;
@@ -178,6 +180,7 @@ pub fn run() {
             project_action,
             project_recall,
             workspace_action,
+            vault::backup_action,
             automation::routine_action,
             automation::unread,
             automation::external_action,

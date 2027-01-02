@@ -477,3 +477,28 @@ main[data-page] .companionSettings {
     animation: none;
   }
 }
+
+.hub .backupCard {
+  grid-column: 1 / -1;
+  overflow-wrap: anywhere;
+}
+.hub .backupCard form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin-top: 14px;
+}
+.hub .backupCard label {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 190px;
+  font-size: 13px;
+  min-width: 0;
+}
+.hub .backupCard input, .hub .backupCard select {
+  max-width: 100%;
+  min-width: 0;
+}
+.hub .backupCard [role="alert"] { color: #ffaba5; }
+.hub .backupCard [role="status"] { color: #71edcb; }

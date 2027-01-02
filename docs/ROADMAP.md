@@ -79,8 +79,9 @@
 - [x] Reduced motion support and a static alternative to WebGL
 
 ## 0.9.2 — Personal data
-- [ ] Backup and restore with validation
-- [ ] Encryption and privacy controls
+- [x] Encrypted manual backups with independent verification
+- [x] Confirmed transactional restore with encrypted recovery copy
+- [ ] At-rest encryption for the live database and additional privacy controls
 
 ## 0.9.3 — Stabilization
 - [ ] Cross-platform regression testing and fixes

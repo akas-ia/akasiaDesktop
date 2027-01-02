@@ -1,4 +1,4 @@
-# Mémoire du projet · Akasia Desktop 0.9.1 alpha
+# Mémoire du projet · Akasia Desktop 0.9.2 alpha
 
 ## Reprendre un projet
 
