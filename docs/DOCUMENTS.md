@@ -1,4 +1,4 @@
-# Documents et questions sur tes fichiers · Akasia 0.9.2 alpha
+# Documents et questions sur tes fichiers · Akasia 0.9.3 alpha
 
 ## Premier essai
 

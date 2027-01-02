@@ -1,4 +1,4 @@
-# Sauvegarder la mémoire d’Akasia 0.9.2
+# Sauvegarder la mémoire d’Akasia 0.9.3
 
 Ouvre **Aujourd’hui → Réglages → Sauvegarde et restauration** dans l’application de bureau. Tout le traitement se fait sur cet appareil.
 
@@ -17,11 +17,11 @@ Sauvegarde séparément les documents originaux. Les clés API configurées, les
 ## Restaurer et revenir en arrière
 
 1. Utilise uniquement une archive de confiance. Ferme les autres instances, termine les échanges IA, enregistre tes brouillons et ferme les terminaux.
-2. Choisis **Restaurer une archive**, saisis son mot de passe et clique sur **Examiner avant restauration…**.
+2. Akasia refuse la restauration si une réponse IA, un terminal intégré ou un agent CLI intégré est actif. Une fois les sessions fermées, choisis **Restaurer une archive**, saisis son mot de passe et clique sur **Examiner avant restauration…**.
 3. Vérifie les quantités et note le chemin de secours affiché. Annule en cas de doute. La confirmation remplace les données locales sans fusion et redémarre Akasia.
 4. Si nécessaire, restaure le fichier avant-restauration-….akasia avec le même mot de passe que l’archive importée. Les copies de secours restent dans le sous-dossier backups des données d’application de com.akasia.desktop. Gère leur conservation manuellement.
 
-Avant le remplacement, Akasia valide le contenu dans une base temporaire en mémoire. La copie de secours est créée sous verrou d’écriture. Si elle échoue, la restauration s’arrête. Le remplacement des lignes se fait dans une transaction SQLite. Les documents originaux ne sont jamais modifiés.
+Avant le remplacement, Akasia valide le contenu dans une base temporaire en mémoire. La copie de secours est créée sous verrou d’écriture et relue intégralement avant le remplacement. Si elle échoue, la restauration s’arrête. Le remplacement des lignes se fait dans une transaction SQLite. Les documents originaux ne sont jamais modifiés.
 
 ## Limites de cette version alpha
 

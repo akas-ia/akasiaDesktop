@@ -3,6 +3,14 @@ use rfd::{AsyncFileDialog, AsyncMessageDialog, MessageButtons, MessageDialogResu
 use std::time::{SystemTime, UNIX_EPOCH};
 use tauri::{Manager, WebviewWindow};
 
+// Shared by chat and terminal launches. Restoration needs exclusive access.
+static ACTIVITY: tokio::sync::RwLock<()> = tokio::sync::RwLock::const_new(());
+pub fn activity() -> Result<tokio::sync::RwLockReadGuard<'static, ()>, String> {
+    ACTIVITY
+        .try_read()
+        .map_err(|_| "Restauration en cours.".into())
+}
+
 #[tauri::command]
 pub async fn backup_action(
     window: WebviewWindow,
@@ -66,6 +74,12 @@ pub async fn backup_action(
     if op == "verify" {
         return Ok(Some(format!("Archive vérifiée. {summary}")));
     }
+    let _exclusive = ACTIVITY.try_write().map_err(|_| {
+        "Attends la fin de la réponse IA ou du lancement du terminal avant de restaurer."
+    })?;
+    if app.state::<crate::pty::Sessions>().active()? {
+        return Err("Ferme les terminaux et agents CLI actifs avant de restaurer.".into());
+    }
     let dir = app
         .path()
         .app_data_dir()
@@ -73,7 +87,7 @@ pub async fn backup_action(
         .join("backups");
     let recovery = dir.join(format!("avant-restauration-{stamp}.akasia"));
     let yes=AsyncMessageDialog::new().set_title("Remplacer les données locales ?").set_level(MessageLevel::Warning)
- .set_description(format!("{summary}\n\nLes données actuelles seront remplacées et Akasia redémarrera. Les terminaux et brouillons ouverts seront fermés.\n\nUne copie de secours sera chiffrée avec le même mot de passe dans {}.\n\nConfirmer le remplacement ?",recovery.display()))
+ .set_description(format!("{summary}\n\nLes données actuelles seront remplacées et Akasia redémarrera. Les brouillons non enregistrés seront perdus.\n\nUne copie de secours sera chiffrée avec le même mot de passe dans {}.\n\nConfirmer le remplacement ?",recovery.display()))
  .set_buttons(MessageButtons::YesNo).show().await;
     if yes != MessageDialogResult::Yes {
         return Ok(None);
@@ -85,6 +99,20 @@ pub async fn backup_action(
     })
     .await
     .map_err(|_| interrupted)??;
-    app.state::<crate::pty::Sessions>().shutdown();
     app.restart()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn exclusive_restore() {
+        let chat = activity().unwrap();
+        assert!(ACTIVITY.try_write().is_err());
+        drop(chat);
+        let restore = ACTIVITY.try_write().unwrap();
+        assert!(activity().is_err());
+        drop(restore);
+        assert!(activity().is_ok());
+    }
 }

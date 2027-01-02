@@ -38,6 +38,7 @@ pub async fn terminal_start(
     check(&window)?;
     let handle = pool.inner().clone();
     tauri::async_runtime::spawn_blocking(move || {
+        let _activity = crate::vault::activity()?;
         handle.start(
             &shell,
             agent.as_deref(),

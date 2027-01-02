@@ -1,8 +1,10 @@
 # Akasia Desktop
 
-Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.2 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.3 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
+
+[Revue de stabilisation 0.9.3 et contrôles avant la version stable](docs/AUDIT-0.9.3.md)
 
 ## Premiers pas
 

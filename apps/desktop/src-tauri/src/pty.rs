@@ -152,6 +152,13 @@ impl Sessions {
     pub fn close(&self, id: u32) {
         self.0.lock().unwrap().remove(&id);
     }
+    pub fn active(&self) -> Result<bool, String> {
+        Ok(!self
+            .0
+            .lock()
+            .map_err(|_| "État des terminaux indisponible.")?
+            .is_empty())
+    }
     pub fn shutdown(&self) {
         self.0.lock().unwrap().clear();
     }
@@ -163,6 +170,7 @@ mod tests {
     #[test]
     fn rejects_invalid_input() {
         let pool = Sessions::default();
+        assert!(!pool.active().unwrap());
         assert!(crate::cli::command("bash -c whoami", None).is_err());
         assert!(pool
             .start("bash", None, Path::new("relative"), 80, 20, |_| true)

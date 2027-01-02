@@ -18,7 +18,12 @@ pub(crate) fn open(app: &AppHandle) -> Result<Connection, String> {
 }
 
 #[tauri::command]
-pub fn settings(app: AppHandle, auto: Option<bool>) -> Result<Value, String> {
+pub fn settings(
+    window: tauri::WebviewWindow,
+    app: AppHandle,
+    auto: Option<bool>,
+) -> Result<Value, String> {
+    panel(&window)?;
     let startup = app.autolaunch();
     if let Some(on) = auto {
         (if on {
@@ -32,11 +37,13 @@ pub fn settings(app: AppHandle, auto: Option<bool>) -> Result<Value, String> {
 }
 #[tauri::command]
 pub fn messages(
+    window: tauri::WebviewWindow,
     app: AppHandle,
     provider: String,
     model: String,
     erase: bool,
 ) -> Result<Vec<Value>, String> {
+    panel(&window)?;
     let db = open(&app)?;
     if erase {
         clear(&db, &provider, &model).map_err(|_| DB_ERROR)?;
@@ -44,10 +51,12 @@ pub fn messages(
     display_history(&db, &provider, &model).map_err(|_| DB_ERROR.into())
 }
 #[tauri::command]
-pub fn stop(pending: tauri::State<Pending>) {
+pub fn stop(window: tauri::WebviewWindow, pending: tauri::State<Pending>) -> Result<(), String> {
+    panel(&window)?;
     if let Some(tx) = pending.0.lock().unwrap().take() {
         let _ = tx.send(());
     }
+    Ok(())
 }
 #[tauri::command]
 pub async fn ask(
@@ -62,9 +71,8 @@ pub async fn ask(
     question: String,
     delta: Channel<String>,
 ) -> Result<String, String> {
-    if window.label() != "main" {
-        return Err("Panneau requis.".into());
-    }
+    panel(&window)?;
+    let _activity = crate::vault::activity()?;
     if question.trim().is_empty() || question.chars().count() > 16000 {
         return Err("Question vide ou trop longue.".into());
     }
@@ -113,4 +121,11 @@ pub async fn ask(
     )
     .map_err(|_| DB_ERROR)?;
     Ok(answer)
+}
+
+fn panel(window: &tauri::WebviewWindow) -> Result<(), String> {
+    if window.label() != "main" {
+        return Err("Panneau requis.".into());
+    }
+    Ok(())
 }

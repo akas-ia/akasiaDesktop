@@ -2,8 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { Terminal } from "@xterm/xterm";
 import { FitAddon } from "@xterm/addon-fit";
-import "@xterm/xterm/css/xterm.css";
-import "./workspace.css";
 
 const native = isTauri();
 type Choice = { id: string; label: string; available: boolean };

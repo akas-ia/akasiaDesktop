@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import QuickInput from "./QuickInput";
 import { Channel, invoke, isTauri } from "@tauri-apps/api/core";
 import { getCurrentWindow } from "@tauri-apps/api/window";
@@ -8,11 +8,13 @@ import Projects from "./Projects";
 import Chat from "./Chat";
 import Documents, { type Source } from "./Documents";
 import Memory, { type Note } from "./Memory";
-import Workspace from "./Workspace";
+import "@xterm/xterm/css/xterm.css";
+import "./workspace.css";
 import Hub from "./Hub";
 import Navigation from "./Navigation";
 import {useCompanion} from "./companion";
 
+const Workspace = lazy(() => import("./Workspace"));
 const native = isTauri();
 const tools = [
   ["terminal", "Terminal externe", ">_", "Shell du système"],
@@ -37,6 +39,11 @@ export default function App() {
   const [targetProject,jumpProject]=useState<{id:number,kind?:string}|null>(null);
   const [chatMode, setChatMode] = useState<"api" | "cli">("api");
   const terminalVisible = page === "terminal" || (page === "chat" && chatMode === "cli");
+  // Keep the terminal mounted after the first visit so PTYs survive navigation.
+  const [terminalOpened, rememberTerminal] = useState(false);
+  useEffect(() => {
+    if (terminalVisible) rememberTerminal(true);
+  }, [terminalVisible]);
   const [suggestion, suggest] = useState<{ text: string } | null>(null);
   const [status, setStatus] = useState("");
   const origin = useRef<number[] | null>(null);
@@ -249,7 +256,11 @@ export default function App() {
         />
       </div>
       <div hidden={!terminalVisible}>
-        <Workspace suggestion={suggestion} visible={terminalVisible} cliMode={page === "chat" && chatMode === "cli"} />
+        {(terminalVisible || terminalOpened) && (
+          <Suspense fallback={<p role="status">Chargement du terminal…</p>}>
+            <Workspace suggestion={suggestion} visible={terminalVisible} cliMode={page === "chat" && chatMode === "cli"} />
+          </Suspense>
+        )}
       </div>
     </main>
   );

@@ -278,19 +278,19 @@ pub async fn search(mut data: Results, query: String, semantic: bool) -> Result<
             .timeout(Duration::from_secs(60))
             .build()
             .map_err(|_| EMBED)?;
-        let response = client
+        let mut response = client
             .post("http://127.0.0.1:11434/api/embed")
             .json(&json!({"model":"embeddinggemma","input":input}))
             .send()
             .await
             .and_then(|r| r.error_for_status())
             .map_err(|_| EMBED)?;
-        let vectors = response
-            .json::<Response>()
-            .await
-            .map_err(|_| EMBED)?
-            .embeddings;
-        if vectors.len() != input.len() {
+        let mut bytes = Vec::new();
+        while let Some(chunk) = response.chunk().await.map_err(|_| EMBED)? {
+            append_embeddings(&mut bytes, &chunk)?;
+        }
+        let vectors = serde_json::from_slice::<Response>(&bytes).map_err(|_| EMBED)?.embeddings;
+        if vectors.len() != input.len() || vectors.iter().any(|v| v.is_empty() || v.len() > 8192) {
             return Err(EMBED.into());
         }
         let mut missing = vectors[1..].iter();
@@ -366,4 +366,21 @@ fn vector_lifecycle() {
     db.execute("UPDATE tasks SET title='Y'", []).unwrap();
     assert!(lookup(&db, 1, "task-1-0").is_none());
     assert!(persist(&db, 1, v, &entries).is_err());
+}
+
+const MAX_EMBED_BYTES: usize = 8 * 1024 * 1024;
+fn append_embeddings(bytes: &mut Vec<u8>, chunk: &[u8]) -> Result<(), String> {
+    if bytes.len().saturating_add(chunk.len()) > MAX_EMBED_BYTES {
+        return Err(EMBED.into());
+    }
+    bytes.extend_from_slice(chunk);
+    Ok(())
+}
+
+#[test]
+fn bounded_embeddings() {
+    let mut buffer = vec![0; MAX_EMBED_BYTES - 1];
+    append_embeddings(&mut buffer, &[1]).unwrap();
+    assert!(append_embeddings(&mut buffer, &[2]).is_err());
+    assert_eq!(buffer.len(), MAX_EMBED_BYTES);
 }

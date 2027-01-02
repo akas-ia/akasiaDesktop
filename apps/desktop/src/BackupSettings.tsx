@@ -40,7 +40,7 @@ export default function BackupSettings() {
           <option value="verify">Vérifier une archive sans restaurer</option>
           <option value="restore">Restaurer une archive</option>
         </select>
-        {mode==="restore" && <p>Ferme les terminaux et enregistre ton travail. Après confirmation, Akasia sauvegardera les données actuelles avec le même mot de passe, les remplacera puis redémarrera.</p>}
+        {mode==="restore" && <p>Ferme les terminaux et enregistre ton travail. La restauration attend que tu aies fermé les terminaux et terminé les échanges IA. Après confirmation, Akasia sauvegardera les données actuelles avec le même mot de passe, les remplacera puis redémarrera.</p>}
         <form key={mode} onSubmit={e=>{e.preventDefault(); void submit(e.currentTarget);}}>
           <label>Mot de passe de l’archive
             <input name="password" type="password" placeholder="12 caractères minimum" autoComplete={saving?"new-password":"current-password"} disabled={busy} required />

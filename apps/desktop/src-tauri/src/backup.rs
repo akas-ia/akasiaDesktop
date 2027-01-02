@@ -146,22 +146,42 @@ impl Snapshot {
         Ok(())
     }
     pub fn summary(&self) -> String {
-        format!(
-            "{} notes · {} projets · {} tâches · {} échanges · {} documents · {} bilans",
-            self.notes.len(),
-            self.projects.len(),
-            self.tasks.len(),
-            self.turns.len(),
-            self.documents.len(),
-            self.reports.len()
-        )
+        [
+            (self.notes.len(), "note"),
+            (self.projects.len(), "projet"),
+            (self.tasks.len(), "tâche"),
+            (self.turns.len(), "échange"),
+            (self.documents.len(), "document"),
+            (self.reports.len(), "bilan"),
+        ]
+        .into_iter()
+        .map(|(count, label)| {
+            let suffix = if count > 1 { "s" } else { "" };
+            format!("{count} {label}{suffix}")
+        })
+        .collect::<Vec<_>>()
+        .join(" · ")
     }
 }
 fn export(db: &Connection, p: &str, path: &Path) -> Result<()> {
     let snap = Snapshot::capture(db).map_err(|_| DB)?;
     snap.validate()?;
     let bytes = seal(p, serde_json::to_vec(&snap).map_err(|_| DB)?)?;
-    write_new(path, &bytes)
+    write_new(path, &bytes)?;
+    // Verify the exact encrypted bytes before allowing a destructive restore.
+    let mut disk = File::open(path).map_err(|_| IO)?;
+    let mut buffer = [0; 16384];
+    for part in bytes.chunks(buffer.len()) {
+        let block = &mut buffer[..part.len()];
+        disk.read_exact(block).map_err(|_| IO)?;
+        if block != part {
+            return Err(IO.into());
+        }
+    }
+    if disk.read(&mut buffer[..1]).map_err(|_| IO)? != 0 {
+        return Err(IO.into());
+    }
+    Ok(())
 }
 pub fn save(db: &mut Connection, p: &str, path: &Path) -> Result<()> {
     init(db)?;

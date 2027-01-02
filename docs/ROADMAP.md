@@ -84,7 +84,10 @@
 - [ ] At-rest encryption for the live database and additional privacy controls
 
 ## 0.9.3 — Stabilization
-- [ ] Cross-platform regression testing and fixes
+- [x] Split startup modules and check the initial script size
+- [x] Restrict chat commands and coordinate restoration with active sessions
+- [x] Bound embedding responses and read back encrypted backups
+- [ ] Native installation, upgrade and recovery tests on all three platforms
 
 ## 1.0 — Community release
 - [ ] Accessibility and localization
