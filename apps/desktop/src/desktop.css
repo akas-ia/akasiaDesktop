@@ -473,10 +473,19 @@ main[data-page] .companionSettings {
 .chat .modelForm label {display:grid;gap:4px;flex:1 1 200px;min-width:0}
 .chat .modelForm label input {width:100%;min-width:0}
 .chat .modelForm small {flex-basis:100%}
-.subscriptionHint {font-size:12px;color:#b8c8db;line-height:1.5;margin:6px 0}
+.terminalPicker {margin:14px 0}
+.terminalChoices {display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
 
 .navigation .navGroup { display:none; }
 @media (min-width:1000px) {
   .navigation .navGroup {display:block; padding:12px 13px 3px; color:var(--muted); font-size:11px; font-weight:600; }
   .navigation .navGroup:not(:first-of-type) { border-top:1px solid var(--line); margin-top:8px; }
+}
+
+@media (max-width: 759px) {
+  main[data-page] .navigation {gap:2px; overflow-x:auto;}
+  main[data-page] .navigation button {padding:8px 7px;}
+}
+@media (max-width: 470px) {
+  main[data-page] .navigation button[aria-pressed="true"] span {display:none;}
 }

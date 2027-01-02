@@ -1,5 +1,6 @@
 import { Fragment } from "react";
 const routes = [
+  ["tools", "Accueil", "M3 11l9-8 9 8 M5 10v11h5v-6h4v6h5V10"],
   [
     "today",
     "Aujourd’hui",

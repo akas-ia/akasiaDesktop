@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.5 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.6 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -12,7 +12,7 @@ La version bureau ouvre un petit robot près du coin inférieur droit. Clique po
 
 Survole le robot pour afficher les deux raccourcis. Ils disparaissent quand la souris quitte le robot et la capsule. Sous le robot, le crayon ouvre un champ de texte et l’onde sonore lance une dictée locale en français. Le bouton **Ouvrir dans le chat** ajoute le texte au brouillon existant. Seul l’envoi depuis le chat contacte le fournisseur choisi.
 
-La navigation sépare Mon espace (Aujourd’hui, Projets, Mémoire, Documents), Assistant (Chat IA, Terminal, Routines) et Application (Réglages). Dans **Chat IA**, choisis OpenAI, Claude, Gemini, Ollama ou un serveur compatible OpenAI. Dans **Terminal**, choisis le shell seul ou un agent (OpenCode, Codex, Claude Code, Gemini CLI, GitHub Copilot CLI et Aider). Les terminaux externes et VS Code sont accessibles dans Outils externes. Installe les agents et VS Code séparément. Les agents utilisent leurs propres comptes et configurations. Voir le [guide de configuration et de confidentialité](docs/CHAT.md).
+**Accueil** retrouve les trois cartes Terminal externe, Agents CLI et VS Code. La navigation conserve Mon espace (Aujourd’hui, Projets, Mémoire, Documents), Assistant (Chat IA, Terminal, Routines) et Application (Réglages). Dans **Chat IA**, choisis OpenAI, Claude, Gemini, Ollama ou un serveur compatible OpenAI. Dans **Terminal**, choisis le shell et ouvre un onglet ou lance un agent (OpenCode, Codex, Claude Code, Gemini CLI, GitHub Copilot CLI et Aider). Ouvre les terminaux externes et VS Code depuis Accueil. Installe les agents et VS Code séparément. Les agents utilisent leurs propres comptes et configurations. Voir le [guide de configuration et de confidentialité](docs/CHAT.md).
 
 Ouvre **Terminal** pour travailler dans plusieurs dossiers et exécuter des commandes après relecture. Le shell sélectionné, CMD par défaut sous Windows, est également utilisé pour lancer un agent CLI. Le choix est mémorisé. Voir le [guide du terminal et des projets](docs/TERMINAL.md).
 
@@ -24,7 +24,7 @@ Chat IA accepte les serveurs compatibles OpenAI avec URL, modèle et token facul
 
 ## Aujourd’hui
 
-L’accueil affiche les échéances, les projets et les notes à retrouver. Explore les liens dans **Graphe**, compare les notes dans **Doublons** et gère les préférences, l’index sémantique et le transfert Markdown dans **Réglages**. Consulte le [guide de l’accueil](docs/ACCUEIL.md).
+**Aujourd’hui** affiche les échéances, les projets et les notes à retrouver. Explore les liens dans **Graphe**, compare les notes dans **Doublons** et gère les préférences, l’index sémantique et le transfert Markdown dans **Réglages**. Consulte le [guide de l’accueil](docs/ACCUEIL.md).
 
 ## Sauvegarde chiffrée
 

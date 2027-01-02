@@ -99,7 +99,12 @@
 - [x] One entry point for API chat and one for shells and CLI agents
 - [x] External terminals and editor grouped in Terminal
 
-## 0.9.6+ — Refinements
+## 0.9.6 — Restore preferred workspace
+- [x] Restore the original welcome page with three quick-launch cards
+- [x] Restore independent shell and agent launch actions
+- [x] Keep duplicate CLI shortcuts out of Chat IA and preserve separate Settings
+
+## 0.9.7+ — Refinements
 - [ ] Native user feedback and configuration improvements
 - [ ] Plan further refinements before release candidate
 

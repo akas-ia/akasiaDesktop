@@ -1,4 +1,4 @@
-# Akasia Desktop 0.9.5 alpha — Windows x64
+# Akasia Desktop 0.9.6 alpha — Windows x64
 
 Consulte Sauvegarde.txt avant de restaurer tes données.
 
@@ -9,7 +9,7 @@ Extrais tout le ZIP. Quitte les instances existantes par clic droit sur le robot
 
 Le paquet de test est non signé et compilé sous Linux pour Windows x64. Ne désactive pas les protections système. Le robot apparaît en bas à droite. Un clic ouvre le panneau, un clic droit affiche le menu. Fermer le panneau garde le robot actif.
 
-L’accueil par défaut est **Aujourd’hui**. Consulte Accueil.txt pour le graphe, les doublons, les réglages et le transfert des notes.
+La page par défaut est **Accueil** (Terminal externe, Agents CLI, VS Code). Ouvre **Aujourd’hui** pour le tableau de bord de ta mémoire. Consulte Accueil.txt pour le graphe, les doublons, les réglages et le transfert des notes.
 
 ## Écrire ou dicter depuis le robot
 
@@ -36,7 +36,7 @@ Ouvre **Chat IA**. Choisis le fournisseur, clique sur le nom du modèle, saisis 
 
 ### Agents CLI
 
-Dans **Terminal**, choisis un agent si tu souhaites utiliser un outil déjà installé comme OpenCode, Codex, Claude Code, Gemini CLI, GitHub Copilot CLI ou Aider. Sélectionne le shell et le dossier de travail, puis l’agent. Clique sur **+ Nouvel onglet**. Les sessions restent accessibles lorsque tu changes de page.
+Dans **Terminal**, choisis un agent si tu souhaites utiliser un outil déjà installé comme OpenCode, Codex, Claude Code, Gemini CLI, GitHub Copilot CLI ou Aider. Sélectionne le shell et le dossier de travail, puis l’agent. Clique sur **Lancer**. Les sessions restent accessibles lorsque tu changes de page.
 
 Chaque CLI utilise son propre compte et ses propres autorisations. Le statut de détection n’est pas une vérification de connexion. Il peut être nécessaire de redémarrer Akasia après installation pour que le PATH soit pris en compte. Les brouillons du robot sont toujours transférés vers Chat IA sans envoi automatique. L’historique API décrit ci-dessous ne contient pas les sessions CLI. Pour les autres commandes et détails, consulte Terminal-et-projets.txt.
 
@@ -64,7 +64,7 @@ Dans Chat IA, sélectionne **Serveur compatible OpenAI**, puis **Configurer**. E
 
 ## Abonnements ChatGPT et Claude
 
-Dans **Terminal**, sélectionne Codex ou Claude Code dans le menu Agent. Installe le client officiel correspondant si nécessaire, sélectionne le shell et clique sur **+ Nouvel onglet**. Suis son processus de connexion au compte (ou utilise `codex login` ou `claude auth login` dans le terminal). Les limites et droits dépendent de ton abonnement et du client. Les échanges se font dans le terminal intégré. Ils ne sont pas automatiquement importés dans l’historique API. Le client officiel conserve ses identifiants. Akasia ne récupère pas les cookies, tokens OAuth ou sessions web.
+Dans **Terminal**, sélectionne Codex ou Claude Code dans le menu Agent. Installe le client officiel correspondant si nécessaire, sélectionne le shell et clique sur **Lancer**. Suis son processus de connexion au compte (ou utilise `codex login` ou `claude auth login` dans le terminal). Les limites et droits dépendent de ton abonnement et du client. Les échanges se font dans le terminal intégré. Ils ne sont pas automatiquement importés dans l’historique API. Le client officiel conserve ses identifiants. Akasia ne récupère pas les cookies, tokens OAuth ou sessions web.
 - [Codex avec un abonnement ChatGPT](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)
 - [Connexion Claude Code](https://code.claude.com/docs/en/quickstart)
 
@@ -78,4 +78,4 @@ Le guide Routines.txt explique comment programmer un bilan local et tester les c
 
 Le guide Contexte.txt explique comment interroger un projet, choisir les sources et préparer un bilan en français.
 
-Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.9.5
+Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.9.6

@@ -16,6 +16,11 @@ import {useCompanion} from "./companion";
 
 const Workspace = lazy(() => import("./Workspace"));
 const native = isTauri();
+const tools = [
+  ["terminal", "Terminal externe", ">_", "Shell du système"],
+  ["agents", "Agents CLI", "◇", "OpenCode, Codex, Claude Code…"],
+  ["editor", "VS Code", "</>", "Éditeur de code"],
+];
 export default function App() {
   const {prefs,still}=useCompanion();
   const [floating, setFloating] = useState(
@@ -27,12 +32,20 @@ export default function App() {
   const [menu, setMenu] = useState(false);
   const [active, setActive] = useState(false);
   const [page, setPage] = useState(()=>{
-    const start=localStorage.getItem("launch")||"today";
-    return start === "tools" ? "terminal" : ["today","projects","memory","documents","chat","terminal","routines","settings"].includes(start) ? start : "today";
+    const start=localStorage.getItem("launch")||"tools";
+    return ["tools","today","projects","memory","documents","chat","terminal","routines","settings"].includes(start)?start:"tools";
   });
   const [targetNote,jumpNote]=useState<{id:number}|null>(null);
   const [targetProject,jumpProject]=useState<{id:number,kind?:string}|null>(null);
-  const [externalRequest, requestExternal] = useState(0);
+  const [terminalPicker, setTerminalPicker] = useState(false);
+  const [external, setExternal] = useState<{id:string;label:string}[]>([]);
+  const [externalError, setExternalError] = useState("");
+  function openTerminalPicker() {
+    setPage("tools");
+    setTerminalPicker(true);
+    setExternalError("");
+    if (native) invoke<{id:string;label:string}[]>("external_terminals").then(setExternal).catch(e=>setExternalError(String(e)));
+  }
   const terminalVisible = page === "terminal";
   // Keep the terminal mounted after the first visit so PTYs survive navigation.
   const [terminalOpened, rememberTerminal] = useState(false);
@@ -66,7 +79,7 @@ export default function App() {
     sink.onmessage = (action) => {
       if (action.kind === "draft") receive(action.text);
       else if (action.kind === "notes_changed") notesChanged();
-      else if (action.kind === "terminal_picker") { requestExternal(n=>n+1); setPage("terminal"); }
+      else if (action.kind === "terminal_picker") openTerminalPicker();
       else setPage("terminal");
     };
     void invoke("connect_chat", { sink }).catch(() =>
@@ -79,8 +92,17 @@ export default function App() {
     setStatus("");
     if (tool === "terminal") {
       if (floating && native) {
+        try { await invoke("show_terminal_picker"); } catch (e) { setStatus(String(e)); }
+      } else { setFloating(false); openTerminalPicker(); }
+      return;
+    }
+    if (tool === "agents") {
+      if (floating && native) {
         try { await invoke("show_agents"); } catch (e) { setStatus(String(e)); }
-      } else { setFloating(false); setPage("terminal"); }
+      } else {
+        setFloating(false);
+        setPage("terminal");
+      }
       return;
     }
     if (!native) {
@@ -153,7 +175,11 @@ export default function App() {
         {menu && (
           <nav>
             <button onClick={() => action("show_panel")}>Ouvrir Akasia</button>
-            <button onClick={() => action("terminal")}>Terminal</button>
+            {tools.map(([id, label]) => (
+              <button key={id} onClick={() => action(id)}>
+                {label}
+              </button>
+            ))}
             <button onClick={() => action("quit")}>Quitter</button>
             <button aria-label="Fermer" onClick={() => setMenu(false)}>
               ×
@@ -171,6 +197,47 @@ export default function App() {
     <main data-page={page} className={terminalVisible ? "wide" : ""}>
       <Navigation page={page} native={native} unread={unread} go={id=>{if(id==="quit")void action(id);else setPage(id)}}/>
       {(page==="today" || page==="settings")&&<Hub key={page} settingsPage={page==="settings"} changed={()=>notesChanged()} go={setPage} note={id=>{jumpNote({id});setPage("memory")}} project={(id,kind)=>{jumpProject({id,kind});setPage("projects")}}/>}
+      <section className="toolHome" hidden={page !== "tools"}>
+        <div className="hero">
+          <div>
+            <small>COMPAGNON DE BUREAU</small>
+            <h1>Bonjour, je suis Akasia.</h1>
+            <p>Quel outil veux-tu ouvrir ?</p>
+          </div>
+          <div
+            className="portrait"
+            onMouseEnter={() => setActive(true)}
+            onMouseLeave={() => setActive(false)}
+          >
+            {page==="tools"&&<RobotAvatar active={active} />}
+          </div>
+        </div>
+        <div className="tools">
+          {tools.map(([id, label, icon, note]) => (
+            <button key={id} onClick={() => action(id)}>
+              <b>{icon}</b>
+              <span>{label}</span>
+              <small>{note}</small>
+            </button>
+          ))}
+        </div>
+        {terminalPicker && page==="tools" && <section className="hcard terminalPicker" aria-label="Choisir un terminal">
+          <div className="hline"><h3>Choisir un terminal</h3><button onClick={()=>setTerminalPicker(false)}>Fermer</button></div>
+          <div className="terminalChoices">
+            <button onClick={()=>{setTerminalPicker(false);setPage("terminal")}}>Terminal Akasia · intégré</button>
+            {external.map(t=><button key={t.id} onClick={async()=>{try{await invoke("launch",{tool:"terminal",terminal:t.id});setTerminalPicker(false);setStatus("Terminal lancé.");}catch(e){setExternalError(String(e))}}}>{t.label}</button>)}
+          </div>
+          <button onClick={openTerminalPicker}>Actualiser la détection</button>
+          {externalError && <p role="alert">{externalError}</p>}
+          {!external.length&&!externalError&&<p>Aucun terminal externe détecté.</p>}
+        </section>}
+        <footer role="status">
+          {status ||
+            (native
+              ? "Les outils doivent être installés sur ton ordinateur."
+              : "Aperçu web · Les raccourcis sont disponibles dans l’application bureau.")}
+        </footer>
+      </section>
       {page==="routines"&&<Routines unread={unread} refresh={refresh}/>}
       <div hidden={page !== "projects"}>
         <Projects target={targetProject} recall={id=>{openScope({id});receive("")}} visible={page === "projects"} />
@@ -210,7 +277,7 @@ export default function App() {
       <div hidden={!terminalVisible}>
         {(terminalVisible || terminalOpened) && (
           <Suspense fallback={<p role="status">Chargement du terminal…</p>}>
-            <Workspace externalRequest={externalRequest} suggestion={suggestion} visible={terminalVisible} />
+            <Workspace suggestion={suggestion} visible={terminalVisible} />
           </Suspense>
         )}
       </div>

@@ -178,9 +178,3 @@
     padding: 0 3vw;
   }
 }
-
-.externalTools {flex-shrink:0; color:var(--muted)}
-.externalTools > button {padding:5px 8px; font-size:12px}
-.externalPanel {display:flex; align-items:center; flex-wrap:wrap; gap:6px; padding:7px; border:1px solid var(--line); border-radius:8px;}
-.externalPanel select {max-width:100%; flex:1 1 200px;}
-.externalPanel small {flex-basis:100%;}

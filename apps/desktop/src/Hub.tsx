@@ -238,7 +238,7 @@ export default function Hub({ project, note, go, changed, settingsPage = false }
   const [busy, wait] = useState(false);
   const [confirm, ask] = useState("");
   const [revision, reload] = useState(0);
-  const [start, prefer] = useState(()=>{const v=localStorage.getItem("launch");return v==="tools"?"terminal":v||"today"});
+  const [start, prefer] = useState(localStorage.getItem("launch") || "tools");
   const today = new Date();
   const stamp = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
     .toISOString()
@@ -517,6 +517,7 @@ export default function Hub({ project, note, go, changed, settingsPage = false }
               }}
             >
               {[
+                ["tools", "Accueil"],
                 ["today", "Aujourd’hui"],
                 ["terminal", "Terminal"],
                 ["documents", "Documents"],
