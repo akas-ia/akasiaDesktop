@@ -1,4 +1,4 @@
-# Akasia Desktop 0.9.6 alpha — Windows x64
+# Akasia Desktop 0.9.9 alpha — Windows x64
 
 Consulte Sauvegarde.txt avant de restaurer tes données.
 
@@ -46,7 +46,7 @@ Lance ton serveur Ollama sur 127.0.0.1:11434 et vérifie avec `ollama list` que 
 
 ### Cloud
 
-Le backend lit les variables du processus au démarrage. Aucun fichier .env n'est chargé. Utilise AKASIA_OPENAI_KEY pour OpenAI, AKASIA_ANTHROPIC_KEY pour Claude ou AKASIA_GEMINI_KEY pour Gemini. Les clés ne sont pas stockées dans SQLite. Le coffre système reste à intégrer.
+Le backend lit les variables du processus au démarrage. Aucun fichier .env n'est chargé. Utilise AKASIA_OPENAI_KEY pour OpenAI, AKASIA_ANTHROPIC_KEY pour Claude ou AKASIA_GEMINI_KEY pour Gemini. Les clés ne sont pas stockées dans SQLite. Le coffre système est accessible depuis le bouton du modèle : saisis une clé API puis Appliquer. La clé du coffre est prioritaire sur la variable d’environnement. Le coffre utilise le Gestionnaire d’identification Windows, le Trousseau macOS ou Secret Service sous Linux (un service compatible doit être disponible et déverrouillé). Aucun secret n’est ajouté aux sauvegardes.
 
 Pour un essai avec la version portable, ferme Akasia puis ouvre PowerShell dans le dossier extrait. Si ta politique locale autorise les scripts, exécute une seule des commandes suivantes. Le script demande la clé en saisie masquée et la fournit au processus lancé. Ne colle pas la clé directement dans une commande.
 
@@ -58,9 +58,13 @@ Pour un essai avec la version portable, ferme Akasia puis ouvre PowerShell dans 
 
 Sélectionne ensuite le même fournisseur dans Chat IA. Le démarrage automatique, activable dans cet onglet, ne récupère pas une clé fournie uniquement au script. Un abonnement à une interface de chat ne garantit pas de crédit API.
 
-## Serveur compatible OpenAI (Devstral, vLLM, LiteLLM, LM Studio…)
+## Serveur compatible OpenAI (vLLM, LiteLLM, LM Studio…)
 
-Dans Chat IA, sélectionne **Serveur compatible OpenAI**, puis **Configurer**. Exemple : URL `https://llm.example/v1`, modèle `devstral` (utilise précisément l’identifiant exposé par ton serveur), token Bearer facultatif. Akasia ajoute `/chat/completions` si nécessaire. Le serveur doit répondre en flux SSE selon le protocole Chat Completions. Un serveur local peut utiliser `http://127.0.0.1:8000/v1`. Utilise HTTPS si tu envoies un token à un serveur distant. L’URL et le modèle sont mémorisés localement. Le token reste en mémoire de session et doit être ressaisi après fermeture. Il n’est pas inclus dans les sauvegardes. L'historique est isolé par URL canonique et modèle. Le serveur reçoit les messages et sources sélectionnées comme les autres fournisseurs. Vérifie sa politique de conservation et sa configuration.
+Dans Chat IA, sélectionne **Serveur compatible OpenAI**, puis **Configurer le modèle**. Renseigne l’URL (par exemple `https://llm.example/v1`) et l’identifiant exact du modèle exposé par ton serveur ; aucun modèle n’est présélectionné. Le token Bearer est facultatif. L’envoi reste désactivé tant que l’URL et le modèle ne sont pas renseignés. Akasia ajoute `/chat/completions` si nécessaire. Le serveur doit répondre en flux SSE selon le protocole Chat Completions. Un serveur local peut utiliser `http://127.0.0.1:8000/v1`. Utilise HTTPS si tu envoies un token à un serveur distant. Clique sur **+ Profil** pour enregistrer plusieurs serveurs nommés (30 maximum), puis utilise le sélecteur de profil pour basculer. Les URL et modèles sont mémorisés localement sans secret. Si « Enregistrer dans le coffre système » est coché, le token est conservé par le système ; sinon il est limité à la session et sera effacé en changeant de profil. Le token n’est pas inclus dans les sauvegardes. Deux profils avec la même URL canonique et le même modèle partagent la clé et le fil de discussion. **Retirer la clé** supprime le secret du coffre ; supprimer le profil ne supprime ni sa clé ni son historique. L'historique est isolé par URL canonique et modèle. Le serveur reçoit les messages et sources sélectionnées comme les autres fournisseurs. Vérifie sa politique de conservation et sa configuration.
+
+## Tester la connexion
+
+Après avoir appliqué les réglages, clique sur **Tester la connexion**. Le modèle reçoit uniquement une courte demande de test, sans historique ni pièces jointes. Le test peut être facturé. Il attend une réponse en flux et expire après 30 secondes.
 
 ## Abonnements ChatGPT et Claude
 
@@ -78,4 +82,4 @@ Le guide Routines.txt explique comment programmer un bilan local et tester les c
 
 Le guide Contexte.txt explique comment interroger un projet, choisir les sources et préparer un bilan en français.
 
-Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.9.6
+Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.9.9

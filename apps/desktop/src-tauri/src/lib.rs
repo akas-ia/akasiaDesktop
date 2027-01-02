@@ -5,6 +5,7 @@ mod chat;
 mod cli;
 mod commands;
 mod connectors;
+mod credentials;
 mod documents;
 mod extract;
 mod gateway;
@@ -195,6 +196,8 @@ pub fn run() {
             workspace_action,
             vault::backup_action,
             automation::routine_action,
+            credentials::credential_action,
+            credentials::test_connection,
             automation::unread,
             automation::external_action,
             terminal::terminal_info,

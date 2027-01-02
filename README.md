@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.6 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.9 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -16,11 +16,11 @@ Survole le robot pour afficher les deux raccourcis. Ils disparaissent quand la s
 
 Ouvre **Terminal** pour travailler dans plusieurs dossiers et exécuter des commandes après relecture. Le shell sélectionné, CMD par défaut sous Windows, est également utilisé pour lancer un agent CLI. Le choix est mémorisé. Voir le [guide du terminal et des projets](docs/TERMINAL.md).
 
-Dans **Réglages → Mon compagnon**, choisis la taille, la couleur et le mouvement du robot. L’aperçu reflète tes choix immédiatement.
+Dans **Réglages → Mon compagnon**, choisis la taille, la couleur et le mouvement du robot. L’aperçu reflète tes choix immédiatement. Le visage alterne entre le sourire et un mini-terminal qui écrit `akasia` lettre par lettre, avec curseur clignotant. Le mode Robot immobile conserve le sourire.
 
 ## Serveurs privés et abonnements
 
-Chat IA accepte les serveurs compatibles OpenAI avec URL, modèle et token facultatif. Dans Terminal, les agents Codex et Claude Code utilisent les clients officiels et leurs comptes. Le choix du terminal externe dépend des applications détectées. Voir les [guides Chat](docs/CHAT.md) et [Terminal](docs/TERMINAL.md).
+Chat IA accepte les serveurs compatibles OpenAI avec URL et identifiant de modèle libres, sans modèle présélectionné, et un token facultatif. Dans Terminal, les agents Codex et Claude Code utilisent les clients officiels et leurs comptes. Le choix du terminal externe dépend des applications détectées. Voir les [guides Chat](docs/CHAT.md) et [Terminal](docs/TERMINAL.md).
 
 ## Aujourd’hui
 
@@ -44,7 +44,7 @@ Dans **Projets**, crée un espace, ajoute des tâches avec ou sans échéance et
 
 ## Routines
 
-Programme un bilan quotidien ou hebdomadaire des projets et des échéances. Consulte les dix derniers bilans sur ton ordinateur. Les appels manuels à n8n et aux outils MCP demandent une confirmation pour chaque action. Consulte le [guide des routines](docs/ROUTINES.md).
+Programme plusieurs bilans quotidiens ou hebdomadaires des projets et des échéances. Enregistre plusieurs connexions MCP HTTP nommées et consulte les bilans sur ton ordinateur. Les appels manuels à n8n et aux outils MCP demandent une confirmation pour chaque action. Consulte le [guide des routines](docs/ROUTINES.md).
 
 ## Mémoire du projet
 

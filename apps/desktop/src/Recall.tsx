@@ -83,7 +83,7 @@ export function Proposal({ text, close }: { text: string; close: () => void }) {
         récents. Seuls le jour et l’heure de ta demande seront utilisés.
       </p>
       <p>
-        Cette programmation remplace le bilan précédent. Le robot doit rester
+        Cette programmation ajoute une routine indépendante. Le robot doit rester
         actif. Aucun envoi externe.
       </p>
       {message && <p role="status">{message}</p>}
@@ -99,7 +99,7 @@ export function Proposal({ text, close }: { text: string; close: () => void }) {
               wait(true);
               try {
                 await invoke("routine_action", {
-                  action: { op: "schedule", ...plan, enabled: true },
+                  action: { op: "create", name: "Bilan " + plan.time, ...plan, enabled: true },
                 });
                 tell("Bilan enregistré.");
               } catch (e) {

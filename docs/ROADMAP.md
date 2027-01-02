@@ -104,8 +104,23 @@
 - [x] Restore independent shell and agent launch actions
 - [x] Keep duplicate CLI shortcuts out of Chat IA and preserve separate Settings
 
-## 0.9.7+ — Refinements
-- [ ] Native user feedback and configuration improvements
+## 0.9.7 — Companion screen
+- [x] Alternate the smiling face and miniature terminal typing akasia
+- [x] Preserve companion size, palette, hover shortcuts and reduced motion
+
+## 0.9.8 — Custom model and welcome
+- [x] Blank custom model field with explicit server and model configuration
+- [x] Preserve previously saved custom model identifiers
+- [x] Refine the lowercase akasia welcome wordmark
+
+## 0.9.9 — Connection profiles and routines
+- [x] Multiple named OpenAI-compatible server profiles and connection test
+- [x] OS credential storage for API keys (native platform tests pending)
+- [x] Multiple saved MCP HTTP server profiles
+- [x] Multiple independent local report schedules and history
+- [x] Preserve previous backup import format
+- [ ] Authenticated MCP, custom routine action types and controlled chat integration
+- [ ] Plugin architecture with scoped permissions
 - [ ] Plan further refinements before release candidate
 
 ## 1.0 — Community release

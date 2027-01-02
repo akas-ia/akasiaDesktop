@@ -16,3 +16,7 @@ pdf-extract 0.10.0 and lopdf 0.38.0 (MIT)
 zip 6.0.0, quick-xml 0.41.0 (MIT)
 walkdir 2.5.1 (MIT or Unlicense)
 SQLite FTS5 via rusqlite
+
+Secure storage and encrypted backups
+keyring 3.6.3 (MIT or Apache-2.0)
+ring 0.17.14 (see included license texts)

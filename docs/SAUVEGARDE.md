@@ -1,4 +1,4 @@
-# Sauvegarder la mémoire d’Akasia 0.9.6
+# Sauvegarder la mémoire d’Akasia 0.9.9
 
 Ouvre **Réglages → Sauvegarde et restauration** dans l’application de bureau. Tout le traitement se fait sur cet appareil.
 
@@ -26,3 +26,5 @@ Avant le remplacement, Akasia valide le contenu dans une base temporaire en mém
 ## Limites de cette version alpha
 
 Le chiffrement protège les archives, y compris les copies de secours. La base SQLite active et les exports Markdown restent en clair. Le format AKASIA01 utilise AES-256-GCM avec PBKDF2-HMAC-SHA256 (600 000 itérations), un sel aléatoire de 16 octets et un nonce aléatoire de 12 octets par archive. La taille maximale du fichier est de 64 Mio. Cette limite vaut aussi pour la copie de secours. Les sauvegardes sont manuelles.
+
+En 0.9.9, les routines supplémentaires et les bilans associés sont inclus. Les archives 0.9.8 restent lisibles ; l'inverse n'est pas garanti. Les profils IA/MCP et les secrets du coffre système sont hors sauvegarde.

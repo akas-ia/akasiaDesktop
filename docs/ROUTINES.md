@@ -1,37 +1,27 @@
-# Routines · Akasia Desktop 0.9.6 alpha
+# Routines · Akasia Desktop 0.9.9 alpha
 
-## Ton bilan du lundi
+Dans **Routines → Bilan**, le bilan initial existant est conservé. Clique sur **+ Routine**, donne-lui un nom, choisis une fréquence (quotidienne ou un jour de la semaine), une heure locale, puis active et enregistre. Tu peux conserver jusqu'à 50 routines, chacune avec sa propre planification. Une routine créée depuis le chat s'ajoute également aux précédentes.
 
-1. Dans **Projets**, crée deux tâches avec échéance. Termine l’une des deux.
-2. Ouvre **Routines → Bilan** puis **Voir le bilan**. Tu obtiens un aperçu immédiat sans envoi et sans création d’historique.
-3. Coche **Activer**, choisis **Lundi**, règle **09:00** et clique sur **Enregistrer**.
-4. Laisse le robot actif. Tu peux fermer le panneau. Le point orange sur le robot et le point dans **Routines** signalent un bilan disponible.
-5. Ouvre une date dans **Historique local** pour lire le résultat. **Tout marquer comme lu** retire les indicateurs.
+Sélectionne une routine pour la modifier, la désactiver ou la supprimer (le bilan initial peut être désactivé). **Voir le bilan** affiche un aperçu sans créer d'historique ; **Exécuter maintenant** génère un bilan immédiatement, même si la routine est désactivée. Le robot vérifie les horaires environ toutes les 30 secondes tant qu'il tourne. Une routine programmée s'exécute au maximum une fois par jour ; les jours passés ne sont pas rattrapés.
 
-Tu peux choisir un autre jour ou une exécution quotidienne. Pour désactiver le bilan, décoche **Activer** puis enregistre. Une seule programmation est disponible. L’heure est celle de ton ordinateur. Akasia vérifie environ toutes les 30 secondes et produit au maximum un bilan par jour. Si tu relances Akasia après l’heure prévue le même jour, le bilan peut encore être produit. Les jours passés ne sont pas rattrapés. Aucune notification système n’est envoyée.
+Pour cette version, toutes les routines produisent un bilan local des projets, tâches en retard, échéances du jour et documents indexés depuis sept jours (30 éléments maximum par rubrique). Elles ne déclenchent pas de modèle IA, commande, MCP ou webhook automatiquement.
 
-Le bilan utilise les données locales sans modèle IA. Il récapitule la progression par projet, les tâches ouvertes en retard ou dues aujourd’hui et les noms des documents indexés ou réindexés sur les sept derniers jours, tous projets confondus. Chaque rubrique affiche jusqu’à 30 éléments.
+L'historique identifie la routine à l'origine de chaque bilan. Les dix derniers bilans initiaux et les cent derniers bilans des routines supplémentaires restent en clair dans SQLite ; supprimer une routine ne supprime pas ses anciens bilans. Le point orange signale un bilan non lu. Les routines et leurs bilans sont inclus dans la sauvegarde chiffrée.
 
-Les dix derniers bilans programmés sont conservés en clair dans akasia.sqlite3. Ils restent consultables après suppression des éléments cités. **Effacer** puis **Confirmer la suppression** retire cet historique sans toucher aux projets.
+## MCP · plusieurs serveurs
 
-## Déclencher un workflow n8n
+1. Ouvre **Routines → MCP**.
+2. Clique sur **+ Serveur**, donne un nom et renseigne l'adresse, par exemple `https://mcp.example/mcp`.
+3. Clique sur **Enregistrer le serveur** ; répète pour d'autres connexions (30 profils maximum).
+4. Sélectionne un serveur, clique sur **Découvrir** puis autorise la requête.
+5. Choisis l'outil, consulte son schéma, saisis un objet JSON et clique sur **Exécuter l'outil**. Vérifie la destination dans la fenêtre de confirmation native.
 
-Dans n8n, utilise un déclencheur Webhook acceptant POST. Pour tester, mets ton workflow en écoute puis colle son URL de test dans **Routines → n8n**. Pour un workflow actif, utilise son URL de production. Vérifie que le workflow ne déclenche pas d’action indésirable.
+Le catalogue et les arguments sont réinitialisés à chaque changement de serveur ou d'adresse. Chaque opération ouvre une session MCP HTTP Streamable (version 2025-06-18) et exige une confirmation. Seuls les serveurs sans authentification applicative sont pris en charge pour l'instant ; pas de transport stdio, OAuth, ni de connexion automatique au chat. HTTPS ou HTTP sur la boucle locale uniquement. Les profils non secrets sont conservés dans le stockage local de l'application, séparément des sauvegardes SQLite.
 
-Exemple de données pour un test sans informations personnelles
+## n8n
 
-```json
-{"evenement":"test","projet":"Exemple"}
-```
+Dans n8n, configure un déclencheur Webhook acceptant POST. Dans **Routines → n8n**, saisis son URL de test ou de production et un objet JSON, par exemple `{"evenement":"test"}`. Tu peux insérer le bilan affiché préalablement avec **Insérer le bilan affiché**. Relis les données avant de confirmer l'opération. Les adresses n8n ne sont pas mémorisées. Les redirections HTTP ne sont pas suivies. La limite est de 64 Kio par objet envoyé et de 512 Kio par réponse. Après un délai dépassé, vérifie le serveur avant de réessayer.
 
-Tu peux aussi préparer un aperçu dans **Bilan**, passer à **n8n** puis choisir **Insérer le bilan affiché**. Cette commande remplace le JSON par un objet contenant le champ `bilan`. Relis les noms et titres, retire toute donnée sensible, puis clique sur **Déclencher le webhook** et vérifie la destination dans la fenêtre d’autorisation. Un succès HTTP indique que le serveur a répondu. Vérifie l’exécution dans n8n.
+## Plus tard
 
-## Consulter et appeler un outil MCP
-
-Dans **Routines → MCP**, saisis l’adresse HTTP du serveur puis clique sur **Découvrir** et confirme. Sélectionne un outil dans la première page renvoyée, ouvre **Schéma des paramètres** et saisis un objet JSON conforme. Clique sur **Exécuter l’outil** et autorise cette opération si tu en comprends les effets. Les descriptions proviennent du serveur. Traite-les comme des données externes.
-
-Cette version prend en charge MCP 2025-06-18 sur HTTP avec réponses JSON ou événements SSE contenant un objet JSON par ligne de données. Elle ne gère pas stdio, OAuth, les en-têtes personnalisés ni la pagination du catalogue.
-
-## Autorisations et limites
-
-Chaque découverte et chaque action externe exigent une confirmation ponctuelle. Le planificateur ne contacte aucun serveur. Les adresses sont temporaires. Changer de connecteur efface les paramètres. Utilise uniquement des serveurs de confiance et protège les URL secrètes, visibles à l’écran. HTTPS est requis sauf sur localhost, 127.0.0.1 ou [::1]. Les redirections ne sont pas suivies. La limite est de 64 Kio par objet envoyé et de 512 Kio par réponse. Après un délai dépassé ou une réponse illisible, vérifie le serveur avant de réessayer pour éviter une double exécution.
+Types de routines personnalisés, authentification MCP, intégration contrôlée des outils au chat, puis architecture de plugins avec permissions explicites. Aucun plugin tiers exécuté automatiquement en 0.9.9.
