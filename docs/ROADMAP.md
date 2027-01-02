@@ -108,7 +108,12 @@
 - [x] Alternate the smiling face and miniature terminal typing akasia
 - [x] Preserve companion size, palette, hover shortcuts and reduced motion
 
-## 0.9.8+ — Refinements
+## 0.9.8 — Custom model and welcome
+- [x] Blank custom model field with explicit server and model configuration
+- [x] Preserve previously saved custom model identifiers
+- [x] Refine the lowercase akasia welcome wordmark
+
+## 0.9.9+ — Refinements
 - [ ] Native user feedback and configuration improvements
 - [ ] Plan further refinements before release candidate
 

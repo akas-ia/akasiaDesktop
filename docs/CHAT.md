@@ -1,4 +1,4 @@
-# Akasia Desktop 0.9.7 alpha — Windows x64
+# Akasia Desktop 0.9.8 alpha — Windows x64
 
 Consulte Sauvegarde.txt avant de restaurer tes données.
 
@@ -58,9 +58,9 @@ Pour un essai avec la version portable, ferme Akasia puis ouvre PowerShell dans 
 
 Sélectionne ensuite le même fournisseur dans Chat IA. Le démarrage automatique, activable dans cet onglet, ne récupère pas une clé fournie uniquement au script. Un abonnement à une interface de chat ne garantit pas de crédit API.
 
-## Serveur compatible OpenAI (Devstral, vLLM, LiteLLM, LM Studio…)
+## Serveur compatible OpenAI (vLLM, LiteLLM, LM Studio…)
 
-Dans Chat IA, sélectionne **Serveur compatible OpenAI**, puis **Configurer**. Exemple : URL `https://llm.example/v1`, modèle `devstral` (utilise précisément l’identifiant exposé par ton serveur), token Bearer facultatif. Akasia ajoute `/chat/completions` si nécessaire. Le serveur doit répondre en flux SSE selon le protocole Chat Completions. Un serveur local peut utiliser `http://127.0.0.1:8000/v1`. Utilise HTTPS si tu envoies un token à un serveur distant. L’URL et le modèle sont mémorisés localement. Le token reste en mémoire de session et doit être ressaisi après fermeture. Il n’est pas inclus dans les sauvegardes. L'historique est isolé par URL canonique et modèle. Le serveur reçoit les messages et sources sélectionnées comme les autres fournisseurs. Vérifie sa politique de conservation et sa configuration.
+Dans Chat IA, sélectionne **Serveur compatible OpenAI**, puis **Configurer le modèle**. Renseigne l’URL (par exemple `https://llm.example/v1`) et l’identifiant exact du modèle exposé par ton serveur ; aucun modèle n’est présélectionné. Le token Bearer est facultatif. L’envoi reste désactivé tant que l’URL et le modèle ne sont pas renseignés. Akasia ajoute `/chat/completions` si nécessaire. Le serveur doit répondre en flux SSE selon le protocole Chat Completions. Un serveur local peut utiliser `http://127.0.0.1:8000/v1`. Utilise HTTPS si tu envoies un token à un serveur distant. L’URL et le modèle sont mémorisés localement. Le token reste en mémoire de session et doit être ressaisi après fermeture. Il n’est pas inclus dans les sauvegardes. L'historique est isolé par URL canonique et modèle. Le serveur reçoit les messages et sources sélectionnées comme les autres fournisseurs. Vérifie sa politique de conservation et sa configuration.
 
 ## Abonnements ChatGPT et Claude
 
@@ -78,4 +78,4 @@ Le guide Routines.txt explique comment programmer un bilan local et tester les c
 
 Le guide Contexte.txt explique comment interroger un projet, choisir les sources et préparer un bilan en français.
 
-Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.9.7
+Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.9.8

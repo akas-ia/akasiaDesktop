@@ -11,7 +11,7 @@ const providers = [
   ["anthropic", "Claude", "claude-sonnet-4-6", "AKASIA_ANTHROPIC_KEY"],
   ["gemini", "Gemini", "gemini-2.5-flash", "AKASIA_GEMINI_KEY"],
   ["ollama", "Ollama", "llama3.2", ""],
-  ["compatible", "Serveur compatible OpenAI", "devstral", ""],
+  ["compatible", "Serveur compatible OpenAI", "", ""],
 ];
 type Settings = { keys: boolean[]; auto: boolean | null };
 type Message = { role: "assistant" | "user"; content: string; sources?: Source[] };
@@ -66,7 +66,8 @@ export default function Chat({
   const [confirming, confirm] = useState(false);
   const [loading, setLoading] = useState(false);
   const box = useRef<HTMLDivElement>(null);
-  const ready = native && (custom ? !!endpoint : (!key || settings?.keys[index]));
+  const configured = !!model.trim() && (!custom || !!endpoint);
+  const ready = native && configured && (custom || !key || settings?.keys[index]);
   const busy = !!pending || loading;
 
   useEffect(() => {
@@ -123,7 +124,7 @@ export default function Chat({
     setSelection(null);
     setError("");
     confirm(false);
-    if (native && (!custom || endpoint)) {
+    if (native && configured) {
       setLoading(true);
       invoke<Message[]>("messages", { provider, model, erase: false, endpoint: custom ? endpoint : null })
         .then((rows) => {
@@ -140,7 +141,7 @@ export default function Chat({
     return () => {
       live = false;
     };
-  }, [provider, model, endpoint]);
+  }, [provider, model, endpoint, configured]);
   useEffect(() => {
     if (box.current) box.current.scrollTop = box.current.scrollHeight;
   }, [messages, pending, partial]);
@@ -220,8 +221,9 @@ export default function Chat({
           onChange={(e) => {
             const i = Number(e.target.value);
             select(i);
-            setModel(preset(i));
-            if (providers[i][0] === "compatible" && !endpoint) edit(true);
+            const nextModel = preset(i);
+            setModel(nextModel);
+            if (providers[i][0] === "compatible" && (!endpoint || !nextModel.trim())) edit(true);
             localStorage.setItem("provider", providers[i][0]);
           }}
         >
@@ -239,7 +241,7 @@ export default function Chat({
             confirm(false);
           }}
         >
-          {custom ? "Configurer · " : ""}{model} ▾
+          {custom ? (model ? "Configurer · " + model : "Configurer le modèle") : model} ▾
         </button>
         <button disabled={busy || editing || !messages.length} onClick={erase}>
           {confirming ? "Confirmer la suppression" : "Effacer"}
@@ -254,6 +256,7 @@ export default function Chat({
             const value = String(
               new FormData(e.currentTarget).get("id"),
             ).trim();
+            if (!value) { setError("Saisis l’identifiant exact du modèle."); return; }
             if (value) {
               if (custom) {
                 const f = new FormData(e.currentTarget);
@@ -273,19 +276,14 @@ export default function Chat({
             }
           }}
         >
-          {custom && <>
+          {custom ? <>
             <label>URL du serveur<input name="endpoint" aria-label="URL du serveur" type="url" required maxLength={2048} defaultValue={endpoint} placeholder="https://mon-serveur/v1" /></label>
+            <label>Identifiant du modèle<input name="id" aria-label="Identifiant du modèle" required maxLength={160} defaultValue={model} placeholder="Identifiant exact du modèle" autoFocus /></label>
             <label>Token API (facultatif)<input name="token" aria-label="Token API" type="password" autoComplete="off" maxLength={4096} defaultValue={token} /></label>
             <small>Le token reste en mémoire pour cette session. HTTPS requis avec un token distant.</small>
-          </>}
-          <input
-            name="id"
-            aria-label="Identifiant du modèle"
-            required
-            maxLength={160}
-            defaultValue={model}
-            autoFocus
-          />
+          </> : (
+            <input name="id" aria-label="Identifiant du modèle" required maxLength={160} defaultValue={model} autoFocus />
+          )}
           <button>Appliquer</button>
           <button type="button" onClick={() => edit(false)}>
             Annuler
@@ -296,11 +294,11 @@ export default function Chat({
         {!messages.length && !pending && (
           <div className="intro">
             <small>{custom ? "SERVEUR PERSONNALISÉ" : key ? "SERVICE CLOUD" : "SERVEUR LOCAL"}</small>
-            <h2>{loading ? "Chargement…" : name + " · " + model}</h2>
+            <h2>{loading ? "Chargement…" : name + (model ? " · " + model : "")}</h2>
             <p>
               {!native
                 ? "Lance Akasia Desktop pour utiliser le chat."
-                : custom ? "Configure l’URL, le modèle et éventuellement le token, puis envoie un message." : key
+                : custom ? (configured ? "Serveur configuré. Envoie un message pour tester la connexion." : "Indique l’URL du serveur et l’identifiant exact du modèle pour commencer.") : key
                   ? ready
                     ? "Clé détectée. Envoie une question pour tester ce modèle."
                     : "Définis " +

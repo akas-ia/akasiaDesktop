@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.7 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.8 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -20,7 +20,7 @@ Dans **Réglages → Mon compagnon**, choisis la taille, la couleur et le mouvem
 
 ## Serveurs privés et abonnements
 
-Chat IA accepte les serveurs compatibles OpenAI avec URL, modèle et token facultatif. Dans Terminal, les agents Codex et Claude Code utilisent les clients officiels et leurs comptes. Le choix du terminal externe dépend des applications détectées. Voir les [guides Chat](docs/CHAT.md) et [Terminal](docs/TERMINAL.md).
+Chat IA accepte les serveurs compatibles OpenAI avec URL et identifiant de modèle libres, sans modèle présélectionné, et un token facultatif. Dans Terminal, les agents Codex et Claude Code utilisent les clients officiels et leurs comptes. Le choix du terminal externe dépend des applications détectées. Voir les [guides Chat](docs/CHAT.md) et [Terminal](docs/TERMINAL.md).
 
 ## Aujourd’hui
 

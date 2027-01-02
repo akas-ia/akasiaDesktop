@@ -1,4 +1,4 @@
-# Sauvegarder la mémoire d’Akasia 0.9.7
+# Sauvegarder la mémoire d’Akasia 0.9.8
 
 Ouvre **Réglages → Sauvegarde et restauration** dans l’application de bureau. Tout le traitement se fait sur cet appareil.
 

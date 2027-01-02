@@ -201,7 +201,7 @@ export default function App() {
         <div className="hero">
           <div>
             <small>COMPAGNON DE BUREAU</small>
-            <h1>Bonjour, je suis Akasia.</h1>
+            <h1 className="welcomeTitle">Bonjour, je suis <span className="welcomeName">akasia<span className="welcomeDot">.</span></span></h1>
             <p>Quel outil veux-tu ouvrir ?</p>
           </div>
           <div
