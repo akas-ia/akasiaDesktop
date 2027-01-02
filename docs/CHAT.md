@@ -1,4 +1,4 @@
-# Akasia Desktop 0.9.4 alpha — Windows x64
+# Akasia Desktop 0.9.5 alpha — Windows x64
 
 Consulte Sauvegarde.txt avant de restaurer tes données.
 
@@ -32,13 +32,13 @@ Dans **Documents**, choisis tes fichiers et recherche un passage. Vérifie les e
 
 ## Premier échange
 
-Ouvre Chat IA, puis **Conversation API**. Choisis le fournisseur, clique sur le nom du modèle, saisis son identifiant exact et clique sur Appliquer. Les noms suggérés sont modifiables selon ton compte. Entrée envoie, Maj + Entrée ajoute une ligne. Arrêter coupe la lecture et restaure le brouillon. Une requête déjà transmise peut être facturée.
+Ouvre **Chat IA**. Choisis le fournisseur, clique sur le nom du modèle, saisis son identifiant exact et clique sur Appliquer. Les noms suggérés sont modifiables selon ton compte. Entrée envoie, Maj + Entrée ajoute une ligne. Arrêter coupe la lecture et restaure le brouillon. Une requête déjà transmise peut être facturée.
 
 ### Agents CLI
 
-Dans Chat IA, choisis **Agents CLI** si tu souhaites utiliser un outil déjà installé comme OpenCode, Codex, Claude Code, Gemini CLI, GitHub Copilot CLI ou Aider. Sélectionne le shell et le dossier de travail, puis l’agent. Clique sur **Lancer**. Les sessions restent accessibles depuis Terminal.
+Dans **Terminal**, choisis un agent si tu souhaites utiliser un outil déjà installé comme OpenCode, Codex, Claude Code, Gemini CLI, GitHub Copilot CLI ou Aider. Sélectionne le shell et le dossier de travail, puis l’agent. Clique sur **+ Nouvel onglet**. Les sessions restent accessibles lorsque tu changes de page.
 
-Chaque CLI utilise son propre compte et ses propres autorisations. Le statut de détection n’est pas une vérification de connexion. Il peut être nécessaire de redémarrer Akasia après installation pour que le PATH soit pris en compte. Les brouillons du robot sont toujours transférés vers Conversation API sans envoi automatique. L’historique API décrit ci-dessous ne contient pas les sessions CLI. Pour les autres commandes et détails, consulte Terminal-et-projets.txt.
+Chaque CLI utilise son propre compte et ses propres autorisations. Le statut de détection n’est pas une vérification de connexion. Il peut être nécessaire de redémarrer Akasia après installation pour que le PATH soit pris en compte. Les brouillons du robot sont toujours transférés vers Chat IA sans envoi automatique. L’historique API décrit ci-dessous ne contient pas les sessions CLI. Pour les autres commandes et détails, consulte Terminal-et-projets.txt.
 
 ### Ollama
 
@@ -64,7 +64,7 @@ Dans Chat IA, sélectionne **Serveur compatible OpenAI**, puis **Configurer**. E
 
 ## Abonnements ChatGPT et Claude
 
-Dans **Chat IA**, clique sur **ChatGPT (Codex)** ou **Claude (Claude Code)**. Installe le client officiel correspondant si nécessaire, sélectionne le shell et clique sur **Lancer**. Suis son processus de connexion au compte (ou utilise `codex login` ou `claude auth login` dans le terminal). Les limites et droits dépendent de ton abonnement et du client. Les échanges se font dans le terminal intégré. Ils ne sont pas automatiquement importés dans l’historique API. Le client officiel conserve ses identifiants. Akasia ne récupère pas les cookies, tokens OAuth ou sessions web.
+Dans **Terminal**, sélectionne Codex ou Claude Code dans le menu Agent. Installe le client officiel correspondant si nécessaire, sélectionne le shell et clique sur **+ Nouvel onglet**. Suis son processus de connexion au compte (ou utilise `codex login` ou `claude auth login` dans le terminal). Les limites et droits dépendent de ton abonnement et du client. Les échanges se font dans le terminal intégré. Ils ne sont pas automatiquement importés dans l’historique API. Le client officiel conserve ses identifiants. Akasia ne récupère pas les cookies, tokens OAuth ou sessions web.
 - [Codex avec un abonnement ChatGPT](https://help.openai.com/en/articles/11369540-using-codex-with-your-chatgpt-plan)
 - [Connexion Claude Code](https://code.claude.com/docs/en/quickstart)
 
@@ -78,4 +78,4 @@ Le guide Routines.txt explique comment programmer un bilan local et tester les c
 
 Le guide Contexte.txt explique comment interroger un projet, choisir les sources et préparer un bilan en français.
 
-Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.9.4
+Code source https://github.com/akas-ia/akasiaDesktop/tree/feat/akasia-v0.9.5

@@ -418,16 +418,6 @@ export default function Chat({
           </button>
         )}
       </form>
-      {settings && settings.auto !== null && (
-        <label>
-          <input
-            type="checkbox"
-            checked={settings.auto}
-            onChange={(e) => configure(e.target.checked)}
-          />{" "}
-          Lancer Akasia à l’ouverture de session
-        </label>
-      )}
     </section>
   );
 }

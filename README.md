@@ -1,6 +1,6 @@
 # Akasia Desktop
 
-Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.4 alpha.
+Compagnon de bureau open source avec mémoire personnelle locale, sous licence Apache-2.0. Version 0.9.5 alpha.
 
 ![Aperçu web du panneau Akasia](docs/preview.png)
 
@@ -12,15 +12,15 @@ La version bureau ouvre un petit robot près du coin inférieur droit. Clique po
 
 Survole le robot pour afficher les deux raccourcis. Ils disparaissent quand la souris quitte le robot et la capsule. Sous le robot, le crayon ouvre un champ de texte et l’onde sonore lance une dictée locale en français. Le bouton **Ouvrir dans le chat** ajoute le texte au brouillon existant. Seul l’envoi depuis le chat contacte le fournisseur choisi.
 
-Les raccourcis permettent aussi d’ouvrir le terminal externe, VS Code et le panneau **Agents CLI** intégré. Installe les agents et VS Code séparément. Dans **Chat IA**, choisis une conversation API (OpenAI, Claude, Gemini ou Ollama) ou l’onglet Agents CLI (OpenCode, Codex, Claude Code, Gemini CLI, GitHub Copilot CLI et Aider). Les agents utilisent leurs propres comptes et configurations. Voir le [guide de configuration et de confidentialité](docs/CHAT.md).
+La navigation sépare Mon espace (Aujourd’hui, Projets, Mémoire, Documents), Assistant (Chat IA, Terminal, Routines) et Application (Réglages). Dans **Chat IA**, choisis OpenAI, Claude, Gemini, Ollama ou un serveur compatible OpenAI. Dans **Terminal**, choisis le shell seul ou un agent (OpenCode, Codex, Claude Code, Gemini CLI, GitHub Copilot CLI et Aider). Les terminaux externes et VS Code sont accessibles dans Outils externes. Installe les agents et VS Code séparément. Les agents utilisent leurs propres comptes et configurations. Voir le [guide de configuration et de confidentialité](docs/CHAT.md).
 
 Ouvre **Terminal** pour travailler dans plusieurs dossiers et exécuter des commandes après relecture. Le shell sélectionné, CMD par défaut sous Windows, est également utilisé pour lancer un agent CLI. Le choix est mémorisé. Voir le [guide du terminal et des projets](docs/TERMINAL.md).
 
-Dans **Aujourd’hui → Réglages → Mon compagnon**, choisis la taille, la couleur et le mouvement du robot. L’aperçu reflète tes choix immédiatement.
+Dans **Réglages → Mon compagnon**, choisis la taille, la couleur et le mouvement du robot. L’aperçu reflète tes choix immédiatement.
 
 ## Serveurs privés et abonnements
 
-Chat IA accepte les serveurs compatibles OpenAI avec URL, modèle et token facultatif. Les raccourcis ChatGPT (Codex) et Claude (Claude Code) utilisent les clients officiels et leurs comptes. Le choix du terminal externe dépend des applications détectées. Voir les [guides Chat](docs/CHAT.md) et [Terminal](docs/TERMINAL.md).
+Chat IA accepte les serveurs compatibles OpenAI avec URL, modèle et token facultatif. Dans Terminal, les agents Codex et Claude Code utilisent les clients officiels et leurs comptes. Le choix du terminal externe dépend des applications détectées. Voir les [guides Chat](docs/CHAT.md) et [Terminal](docs/TERMINAL.md).
 
 ## Aujourd’hui
 
@@ -28,7 +28,7 @@ L’accueil affiche les échéances, les projets et les notes à retrouver. Expl
 
 ## Sauvegarde chiffrée
 
-Depuis **Aujourd’hui → Réglages**, crée, vérifie ou restaure une archive locale. La base de travail reste en clair. Consulte le [guide des sauvegardes](docs/SAUVEGARDE.md) pour connaître les exclusions et la procédure de récupération.
+Depuis **Réglages**, crée, vérifie ou restaure une archive locale. La base de travail reste en clair. Consulte le [guide des sauvegardes](docs/SAUVEGARDE.md) pour connaître les exclusions et la procédure de récupération.
 
 ## Mémoire personnelle
 

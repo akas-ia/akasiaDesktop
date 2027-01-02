@@ -1,4 +1,4 @@
-# Mémoire personnelle · Akasia Desktop 0.9.4
+# Mémoire personnelle · Akasia Desktop 0.9.5
 
 ## Première note
 
@@ -9,7 +9,7 @@ Utilise **+ Nouvelle note** pour passer à une autre idée. Le changement de not
 ## Capturer en travaillant
 
 - Sur le robot, survole le personnage, ouvre le crayon ou la dictée, vérifie le texte puis clique sur **Mémoriser**. Attends « Note enregistrée ». Le bouton **Ouvrir dans le chat** reste disponible pour préparer un message.
-- Dans **Chat IA → Conversation API**, clique sur **Mémoriser** au-dessus d’un message terminé pour le copier en entier. Pour garder seulement quelques lignes, sélectionne-les dans un même message et choisis **Mémoriser l’extrait**.
+- Dans **Chat IA**, clique sur **Mémoriser** au-dessus d’un message terminé pour le copier en entier. Pour garder seulement quelques lignes, sélectionne-les dans un même message et choisis **Mémoriser l’extrait**.
 - Les notes issues du chat indiquent leur provenance et leur modèle. Les sessions des agents CLI et le terminal restent séparés de la mémoire.
 
 ## Retrouver et corriger
@@ -21,7 +21,7 @@ Clique sur une note pour lire son texte intégral, le corriger ou changer ses é
 ## S’appuyer sur une note pour une question
 
 1. Ouvre la note et relis-la. Clique sur **Joindre au chat**.
-2. Le brouillon existant est conservé. Vérifie le fournisseur et le modèle sous **Conversation API**. Le bandeau indique le titre de la note et son destinataire. **Retirer** annule la pièce jointe.
+2. Le brouillon existant est conservé. Vérifie le fournisseur et le modèle sous **Chat IA**. Le bandeau indique le titre de la note et son destinataire. **Retirer** annule la pièce jointe.
 3. Écris ta question, par exemple « À partir de ces décisions, prépare la liste des vérifications avant livraison ». Clique sur **Envoyer**.
 4. Le titre et le texte de la note accompagnent cette demande. Une fois la réponse reçue, la pièce jointe est retirée. En cas d’erreur, vérifie le bandeau avant de réessayer.
 

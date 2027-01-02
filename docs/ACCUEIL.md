@@ -1,8 +1,8 @@
-# Aujourd’hui · Akasia Desktop 0.9.4 alpha
+# Aujourd’hui · Akasia Desktop 0.9.5 alpha
 
 ## Personnaliser le robot
 
-Ouvre **Aujourd’hui → Réglages → Mon compagnon**. Choisis Mini, Compact ou Grand et une couleur parmi Glacier, Lavande, Corail et Océan. Akasia conserve tes choix sur cet appareil. **Réinitialiser** rétablit Compact et Glacier et autorise les animations si le système le permet.
+Ouvre **Réglages → Mon compagnon**. Choisis Mini, Compact ou Grand et une couleur parmi Glacier, Lavande, Corail et Océan. Akasia conserve tes choix sur cet appareil. **Réinitialiser** rétablit Compact et Glacier et autorise les animations si le système le permet.
 
 Active **Robot immobile** pour couper les animations. Si le système demande déjà de réduire les mouvements, ce réglage reste coché. Si la 3D est indisponible, le robot s’affiche en dessin dans la couleur choisie.
 
@@ -36,7 +36,7 @@ Ouvre chaque note pour comparer son contenu. Les suggestions ne modifient aucune
 
 ## Régler Akasia
 
-Dans **Réglages**, choisis la page qui doit s’ouvrir au prochain lancement ou active le démarrage automatique si ton système le permet. Tu peux consulter les fournisseurs dont la clé est détectée et rejoindre les écrans de configuration des modèles, du shell, des assistants et des routines.
+Dans **Réglages**, choisis la page qui doit s’ouvrir au prochain lancement ou active le démarrage automatique si ton système le permet. Tu peux consulter les fournisseurs dont la clé est détectée. Les modèles se configurent dans Chat IA, les shells et les agents dans Terminal, les bilans et connecteurs dans Routines.
 
 La recherche par sens utilise toujours Ollama avec embeddinggemma. À chaque recherche, Akasia enregistre les vecteurs manquants des extraits candidats dans sa base locale, par projet, puis les réutilise. La question est recalculée à chaque recherche. Les changements apportés aux sources invalident les entrées concernées. Après une mise à jour du modèle, utilise **Vider l’index** puis **Confirmer**. Cette action conserve les notes, les fichiers et leurs liens. L’index se reconstruit au fil des recherches.
 

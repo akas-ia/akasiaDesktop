@@ -1,4 +1,4 @@
-# Projets · Akasia Desktop 0.9.4 alpha
+# Projets · Akasia Desktop 0.9.5 alpha
 
 ## Organiser son travail
 
@@ -12,7 +12,7 @@ Les échéances suivent la date locale. Une tâche encore ouverte aujourd’hui 
 
 Ouvre **Notes**, **Documents** ou **Échanges**, puis **+ Associer**. Recherche un élément existant, choisis **Associer**, puis **Voir les liens**. Utilise **Lire** pour consulter son contenu. Un même élément peut servir dans plusieurs projets.
 
-Chaque échange correspond à une question et sa réponse dans Conversation API. Les sessions des assistants en terminal restent séparées. Pour un document, tu consultes les passages extraits lors de l’indexation.
+Chaque échange correspond à une question et sa réponse dans Chat IA. Les sessions des assistants en terminal restent séparées. Pour un document, tu consultes les passages extraits lors de l’indexation.
 
 **Détacher** retire uniquement le lien du projet courant. Supprimer un élément à sa source retire ses liens dans tous les projets. Après réimportation d’un document qui remplace son index, associe-le à nouveau.
 

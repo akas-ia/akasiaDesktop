@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 const routes = [
   [
     "today",
@@ -19,9 +20,9 @@ const routes = [
   ["terminal", "Terminal", "M3 5h18v14H3z M7 9l3 3-3 3 M13 15h4"],
   ["routines", "Routines", "M20 9a8 8 0 1 0 0 6 M20 4v5h-5 M12 7v5l3 2"],
   [
-    "tools",
-    "Outils",
-    "M4 4h6v6H4z M14 14h6v6h-6z M4 14h6v6H4z M17 3v8 M13 7h8",
+    "settings",
+    "Réglages",
+    "M10 3h4l1 3 3 1 3 2-1 3 1 3-3 2-3 1-1 3h-4l-1-3-3-1-3-2 1-3-1-3 3-2 3-1z M15 12a3 3 0 1 1-6 0 3 3 0 0 1 6 0",
   ],
   ["quit", "Quitter", "M10 4H4v16h6 M9 12h12 M16 7l5 5-5 5"],
 ];
@@ -49,8 +50,11 @@ export default function Navigation({
       {routes.map(([id, text, d]) => {
         const label = id === "quit" && !native ? "Voir le robot" : text;
         return (
+          <Fragment key={id}>
+          {id==="today" && <div className="navGroup">Mon espace</div>}
+          {id==="chat" && <div className="navGroup">Assistant</div>}
+          {id==="settings" && <div className="navGroup">Application</div>}
           <button
-            key={id}
             title={label}
             aria-label={label}
             aria-pressed={id === "quit" ? undefined : page === id}
@@ -73,6 +77,7 @@ export default function Navigation({
             <span>{label}</span>
             {id === "routines" && unread && <i aria-label="Nouveau bilan" />}
           </button>
+          </Fragment>
         );
       })}
     </header>

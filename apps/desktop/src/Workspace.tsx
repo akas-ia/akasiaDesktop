@@ -62,12 +62,52 @@ function Screen({ tab, visible }: { tab: Tab; visible: boolean }) {
   return <div ref={host} hidden={!visible} className="screen" />;
 }
 
+type ExternalTerminal = { id: string; label: string };
+function ExternalTools({request}:{request:number}) {
+  const [open, setOpen] = useState(false);
+  const [choices, setChoices] = useState<ExternalTerminal[]>([]);
+  const [selected, select] = useState("");
+  const [busy, wait] = useState(false);
+  const [message, tell] = useState("");
+  async function refresh() {
+    if (!native) return;
+    wait(true); tell("");
+    try {
+      const result = await invoke<ExternalTerminal[]>("external_terminals");
+      setChoices(result);
+      select(current=>result.find(t=>t.id===current)?.id || result[0]?.id || "");
+    } catch(e) { tell(String(e)); }
+    finally { wait(false); }
+  }
+  useEffect(()=>{if(request){setOpen(true);void refresh()}},[request]);
+  async function launch(tool:string) {
+    wait(true); tell("");
+    try {
+      await invoke("launch",{tool,terminal:tool==="terminal"?selected:null});
+      tell(tool==="terminal"?"Terminal lancé.":"Éditeur lancé.");
+    } catch(e) { tell(String(e)); }
+    finally { wait(false); }
+  }
+  return <div className="externalTools">
+    <button aria-expanded={open} onClick={()=>{setOpen(!open);if(!open)void refresh()}}>{open?"▾":"▸"} Outils externes</button>
+    {open && <div className="externalPanel">
+      <select aria-label="Terminal externe" value={selected} disabled={busy||!choices.length} onChange={e=>select(e.target.value)}>
+        {!choices.length && <option value="">{busy?"Détection…":"Aucun terminal externe détecté"}</option>}
+        {choices.map(t=><option key={t.id} value={t.id}>{t.label}</option>)}
+      </select>
+      <button disabled={!native||busy||!selected} onClick={()=>launch("terminal")}>Ouvrir</button>
+      <button disabled={!native||busy} title="Actualiser les terminaux externes" aria-label="Actualiser les terminaux externes" onClick={refresh}>↻</button>
+      <button disabled={!native||busy} onClick={()=>launch("editor")}>Ouvrir VS Code</button>
+      {message && <small role="status">{message}</small>}
+    </div>}
+  </div>;
+}
+
 export default function Workspace({
-  suggestion, visible, cliMode, agentPreset,
+  suggestion, visible, externalRequest,
 }: {
-  agentPreset?: {id:string}|null;
+  externalRequest: number;
   visible: boolean;
-  cliMode: boolean;
   suggestion: { text: string } | null;
 }) {
   const [projects, setProjects] = useState(loadProjects);
@@ -76,8 +116,7 @@ export default function Workspace({
   const [shells, setShells] = useState<Choice[]>([]);
   const [agents, setAgents] = useState<Choice[]>([]);
   const [shell, pick] = useState("");
-  const [agent, pickAgent] = useState(agentPreset?.id || "");
-  useEffect(()=>{if(agentPreset) pickAgent(agentPreset.id)},[agentPreset]);
+  const [agent, pickAgent] = useState(localStorage.getItem("terminal.agent") || "");
   const [scanning, setScanning] = useState(false);
   const [tabs, update] = useState<Tab[]>([]);
   const [selected, select] = useState(0);
@@ -107,9 +146,7 @@ export default function Workspace({
           || info.shells.find((s) => s.available)?.id || "";
       });
       pickAgent((current) => {
-        const preferred = current || localStorage.getItem("terminal.agent");
-        return info.agents.find((a) => a.id === preferred)?.id
-          || info.agents.find((a) => a.available)?.id || info.agents[0]?.id || "";
+        return info.agents.find((a) => a.id === current)?.id || "";
       });
       setHome(info.home);
       choose((prev) => prev || info.home);
@@ -325,7 +362,6 @@ export default function Workspace({
           </button>
         )}
       </div>
-      {cliMode && (agent==="codex"||agent==="claude") && <p className="subscriptionHint">{agent==="codex"?"Codex · connexion avec ton compte ChatGPT":"Claude Code · connexion avec ton compte Claude"}. Installe le client officiel, clique sur Lancer et suis son authentification. Le client gère l’abonnement et ses permissions. Les échanges restent dans le terminal.</p>}
       <div className="sessionBar">
         <div className="launchGroup">
           <label htmlFor="terminal-shell">Shell</label>
@@ -338,20 +374,19 @@ export default function Workspace({
               </option>
             ))}
           </select>
-          <button className="accent" disabled={disabled} onClick={() => start(null)}>+ Onglet</button>
         </div>
         <div className="launchGroup">
           <label htmlFor="terminal-agent">Agent</label>
-          <select id="terminal-agent" value={agent} disabled={scanning || busy || !agents.length}
+          <select id="terminal-agent" value={agent} disabled={scanning || busy}
             onChange={(e) => { pickAgent(e.target.value); localStorage.setItem("terminal.agent", e.target.value); }}>
-            {!agent && <option value="">Agents CLI</option>}
+            <option value="">Shell seul</option>
             {agents.map((a) => (
               <option key={a.id} value={a.id}>
                 {a.label}{a.available ? " · détecté" : " · à vérifier"}
               </option>
             ))}
           </select>
-          <button className="accent" disabled={disabled || !agent} onClick={() => start(agent)}>Lancer</button>
+          <button className="accent" disabled={disabled} onClick={() => start(agent || null)}>+ Nouvel onglet</button>
           <button aria-label="Actualiser les installations" title="Rechercher les shells et agents dans le PATH"
             disabled={!native || scanning || busy} onClick={refresh}>{scanning ? "…" : "↻"}</button>
         </div>
@@ -377,7 +412,8 @@ export default function Workspace({
         </button>
         </div>
       </div>
-      {cliMode && <small className="cliHint">Choisis un shell et un agent installé. Chaque CLI utilise sa propre connexion et ses autorisations.</small>}
+      {(agent==="codex"||agent==="claude") && <small className="subscriptionHint">{agent==="codex"?"Codex · compte ChatGPT":"Claude Code · compte Claude"}. Le client officiel gère sa connexion, son abonnement compatible et ses autorisations.</small>}
+      <ExternalTools request={externalRequest}/>
       {!!tabs.length && (
         <div className="tabList">
           {tabs.map((t) => (
@@ -418,7 +454,7 @@ export default function Workspace({
             <h2>Ouvre un terminal</h2>
             <p>
               {native
-                ? "Choisis un dossier et un shell, puis ouvre un onglet ou lance un agent."
+                ? "Choisis un dossier, un shell et éventuellement un agent, puis ouvre un onglet."
                 : "Le terminal est disponible dans Akasia Desktop."}
             </p>
           </div>

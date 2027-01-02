@@ -22,6 +22,7 @@ type Link = { project: number; kind: string; title: string; id: number };
 type Pair = [boolean, number, number, number, string, string];
 type Config = { auto: boolean | null; keys: boolean[] };
 type Props = {
+  settingsPage?: boolean;
   go: (page: string) => void;
   project: (id: number, kind?: string) => void;
   note: (id: number) => void;
@@ -227,8 +228,8 @@ function Graph({
     </>
   );
 }
-export default function Hub({ project, note, go, changed }: Props) {
-  const [tab, pick] = useState(0);
+export default function Hub({ project, note, go, changed, settingsPage = false }: Props) {
+  const [tab, pick] = useState(settingsPage ? 3 : 0);
   const [data, set] = useState<Data>();
   const [links, graph] = useState<Link[]>();
   const [dupes, pairs] = useState<{ limited: boolean; pairs: Pair[] }>();
@@ -237,7 +238,7 @@ export default function Hub({ project, note, go, changed }: Props) {
   const [busy, wait] = useState(false);
   const [confirm, ask] = useState("");
   const [revision, reload] = useState(0);
-  const [start, prefer] = useState(localStorage.getItem("launch") || "today");
+  const [start, prefer] = useState(()=>{const v=localStorage.getItem("launch");return v==="tools"?"terminal":v||"today"});
   const today = new Date();
   const stamp = new Date(today.getTime() - today.getTimezoneOffset() * 60000)
     .toISOString()
@@ -340,8 +341,8 @@ export default function Hub({ project, note, go, changed }: Props) {
           </small>
           <h1>{tab ? tabs[tab] : "Aujourd’hui"}</h1>
         </div>
-        <div className="hswitch">
-          {tabs.map((t, i) => (
+        {!settingsPage && <div className="hswitch">
+          {tabs.slice(0,3).map((t, i) => (
             <button
               key={t}
               aria-pressed={tab === i}
@@ -355,7 +356,7 @@ export default function Hub({ project, note, go, changed }: Props) {
               {t}
             </button>
           ))}
-        </div>
+        </div>}
       </div>
       {message && <p role="status">{message}</p>}
       {!data && !message && <p>Lecture de la mémoire locale…</p>}
@@ -517,7 +518,10 @@ export default function Hub({ project, note, go, changed }: Props) {
             >
               {[
                 ["today", "Aujourd’hui"],
-                ["tools", "Outils"],
+                ["terminal", "Terminal"],
+                ["documents", "Documents"],
+                ["routines", "Routines"],
+                ["settings", "Réglages"],
                 ["projects", "Projets"],
                 ["chat", "Chat IA"],
                 ["memory", "Mémoire"],
@@ -546,18 +550,6 @@ export default function Hub({ project, note, go, changed }: Props) {
                 .filter((_, i) => settings?.keys[i])
                 .join(" · ") || "Aucune clé détectée"}
             </small>
-            <p>Accès aux réglages</p>
-            <div className="hline">
-              {[
-                ["chat", "Modèles"],
-                ["terminal", "Shell et agents"],
-                ["routines", "Bilans et connecteurs"],
-              ].map(([k, v]) => (
-                <button key={k} onClick={() => go(k)}>
-                  {v}
-                </button>
-              ))}
-            </div>
           </div>
           <div className="hcard">
             <h3>Mémoire locale</h3>

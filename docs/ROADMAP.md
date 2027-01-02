@@ -94,7 +94,12 @@
 - [x] Subscription shortcuts via official CLI clients
 - [x] Detected external terminal selection and integrated terminal access
 
-## 0.9.5+ — Refinements
+## 0.9.5 — Navigation
+- [x] Grouped navigation and dedicated Settings
+- [x] One entry point for API chat and one for shells and CLI agents
+- [x] External terminals and editor grouped in Terminal
+
+## 0.9.6+ — Refinements
 - [ ] Native user feedback and configuration improvements
 - [ ] Plan further refinements before release candidate
 
